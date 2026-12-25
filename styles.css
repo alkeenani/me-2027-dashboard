@@ -753,3 +753,168 @@ h2 { margin: 0 0 12px; font-size: 1.15rem; letter-spacing: -0.01em; }
   .focus-layout { grid-template-columns: 1fr 1fr; align-items: start; }
   .focus-history { grid-column: 1 / -1; }
 }
+
+/* ---------- v3: language, avatar, welcome gate, profile, mobile ---------- */
+.lang-toggle {
+  min-height: 40px;
+  min-width: 52px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-weight: 750;
+  cursor: pointer;
+  flex: none;
+}
+.avatar-btn {
+  width: 44px; height: 44px;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  flex: none;
+  display: grid; place-items: center;
+}
+.avatar {
+  width: 38px; height: 38px;
+  border-radius: 999px;
+  display: grid; place-items: center;
+  background: linear-gradient(140deg, #3b5bdb, #9775fa 55%, #f2a65a);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.05rem;
+  overflow: hidden;
+  flex: none;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar--large { width: 76px; height: 76px; font-size: 1.9rem; }
+
+.welcome-gate {
+  position: fixed; inset: 0; z-index: 65;
+  background:
+    radial-gradient(900px 480px at 85% -10%, rgba(59, 91, 219, 0.3), transparent 60%),
+    radial-gradient(700px 420px at 0% 0%, rgba(151, 117, 250, 0.2), transparent 55%),
+    var(--bg);
+  overflow-y: auto;
+  display: grid; place-items: center;
+  padding: 16px;
+}
+.welcome-gate[hidden] { display: none; }
+.welcome-card {
+  width: min(520px, 100%);
+  background: linear-gradient(180deg, var(--card-2), var(--card));
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  animation: rise 0.25s ease both;
+}
+.welcome-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.welcome-card h2 { font-size: 1.6rem; margin-bottom: 4px; }
+.or-row {
+  display: flex; align-items: center; gap: 12px;
+  color: var(--muted); font-weight: 650;
+  margin: 14px 0 10px;
+}
+.or-row::before, .or-row::after {
+  content: ""; flex: 1; height: 1px; background: var(--border);
+}
+.google-slot { display: grid; justify-items: center; min-height: 44px; margin-bottom: 12px; }
+.google-slot[hidden] { display: none; }
+.google-note { font-size: 0.92rem; margin: 0 0 12px; }
+.made-by { text-align: center; color: var(--muted); margin: 16px 0 0; font-weight: 650; }
+
+.profile-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 14px 0;
+}
+.profile-box h3 { margin: 0 0 12px; font-size: 1.05rem; }
+.profile-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.profile-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.profile-upload { cursor: pointer; display: inline-grid; place-items: center; }
+.profile-name-label { display: block; font-weight: 650; }
+.profile-name-label input {
+  display: block; width: 100%;
+  min-height: var(--tap);
+  margin-top: 6px; padding: 10px 12px;
+  border-radius: 12px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text);
+}
+.profile-hint { font-size: 0.9rem; margin: 10px 0 0; }
+
+/* RTL safety for physical paddings */
+.install-hint { padding-inline: 14px 44px; }
+.review-items li { padding-inline: 14px 8px; }
+
+/* ---------- Mobile tightening (same design, calmer density) ---------- */
+@media (max-width: 640px) {
+  .app { padding: 10px 10px 22px; }
+  .topbar { gap: 8px; margin-bottom: 12px; }
+  .brand { font-size: 1.55rem; order: 1; }
+  .account-area { order: 2; margin-inline-start: auto; gap: 6px; flex-wrap: nowrap; }
+  .topbar .pill-tabs { order: 3; flex-basis: 100%; }
+  .pill-tab { min-height: 40px; padding: 6px 13px; font-size: 0.94rem; }
+  .pill-tabs--small .pill-tab { min-height: 40px; padding: 6px 12px; font-size: 0.92rem; }
+  .sync-pill { min-height: 28px; padding: 2px 9px; font-size: 0.76rem; }
+  .lang-toggle { min-height: 40px; min-width: 48px; padding: 5px 11px; }
+  .install-btn { min-height: 40px; padding: 6px 12px; }
+  .card { padding: 14px; border-radius: 16px; }
+  h2 { font-size: 1.05rem; margin-bottom: 9px; }
+  .hero { min-height: 330px; border-radius: 20px; }
+  .hero-content { padding: 18px 16px; }
+  .hero-year { font-size: clamp(3.2rem, 17vw, 4.6rem); }
+  .hero-countdown { margin-bottom: 12px; }
+  .year-layout, .money-layout, .reminders-layout, .focus-layout { gap: 11px; }
+  .goal-grid { gap: 10px; margin-bottom: 10px; }
+  .goal-card { padding: 12px; gap: 10px; border-radius: 16px; }
+  .goal-card .ring { width: 56px; height: 56px; }
+  .goal-title { font-size: 0.99rem; }
+  .goal-note { margin-top: 5px; font-size: 0.92rem; }
+  .goal-actions { gap: 6px; }
+  .chip-btn { min-height: 40px; min-width: 52px; padding: 6px 11px; }
+  .icon-btn { width: 40px; height: 40px; }
+  .add-card { min-height: 50px; margin-bottom: 10px; }
+  .filter-pill { min-height: 40px; padding: 6px 13px; }
+  .empty-note { padding: 16px; }
+  .year-map { gap: 9px; }
+  .month-card { padding: 11px; min-height: 88px; }
+  .stat-row { gap: 9px; margin-bottom: 10px; }
+  .stat-card { padding: 12px; }
+  .stat-value { font-size: 1.35rem; }
+  .lookback-grid { gap: 10px; }
+  .review-card { min-height: 230px; padding: 16px; border-radius: 18px; }
+  .review-card h3 { font-size: 1.45rem; }
+  .week-card { padding: 10px; margin-bottom: 13px; }
+  .week-strip { grid-auto-columns: minmax(62px, 1fr); gap: 5px; }
+  .day-cell { min-height: 98px; padding: 8px 2px; font-size: 0.8rem; gap: 4px; }
+  .day-cell .ring { width: 44px; height: 44px; }
+  .section-head { margin-bottom: 10px; gap: 8px; }
+  .section-head h2 { font-size: 1.16rem; }
+  .habit-grid { gap: 9px; margin-bottom: 13px; }
+  .habit-tile { min-height: 116px; padding: 12px; border-radius: 16px; }
+  .habit-check { width: 26px; height: 26px; }
+  .habit-icon { font-size: 1.55rem; margin-bottom: 7px; }
+  .habit-detail { font-size: 0.84rem; }
+  .mood-btn { width: 46px; height: 46px; font-size: 1.35rem; }
+  .savings-card { gap: 12px; }
+  .savings-card .ring { width: 84px; height: 84px; }
+  .savings-meta { min-width: 180px; }
+  .list-card, .new-list-card { padding: 14px; border-radius: 16px; }
+  .lists-grid { gap: 10px; }
+  .modal-card, .welcome-card { padding: 18px; border-radius: 20px; }
+  .welcome-card h2 { font-size: 1.35rem; }
+  .focus-time { font-size: clamp(2.2rem, 11vw, 3rem); }
+  .focus-display { gap: 12px; margin: 10px 0; }
+  .focus-display .ring { width: 84px; height: 84px; }
+  .btn { min-height: 42px; padding: 8px 15px; }
+  .reminder-card { padding: 10px 11px; }
+  .app-footer { margin-top: 22px; font-size: 0.9rem; }
+}

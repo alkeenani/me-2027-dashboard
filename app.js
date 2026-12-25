@@ -1,7 +1,5 @@
 "use strict";
-/* Me 2027 — personal planning dashboard.
-   Vibe coded with Muse AI (Meta AI): idea, direction and feedback by
-   Mohamed Ebrahim; the code was not hand-written by him.
+/* Me 2027 — personal planning dashboard. Made by Mohamed Ebrahim.
    Guest data lives in localStorage on this device only. With an account
    (optional, Firebase — see config.js) the same state syncs online.
    Passwords/tokens are never logged; passwords go only to Firebase Auth. */
@@ -21,14 +19,389 @@ const GOAL_COLORS = {
   growth: "#f783ac", people: "#ffa94d",
 };
 const MOODS = [
-  { face: "😖", label: "Rough" },
-  { face: "🙁", label: "Not great" },
-  { face: "😐", label: "Okay" },
-  { face: "🙂", label: "Good" },
-  { face: "😄", label: "Great" },
+  { face: "😖", labelKey: "mood0" },
+  { face: "🙁", labelKey: "mood1" },
+  { face: "😐", labelKey: "mood2" },
+  { face: "🙂", labelKey: "mood3" },
+  { face: "😄", labelKey: "mood4" },
 ];
+function moodLabel(index) { return t(MOODS[index].labelKey); }
 const MONTHS = ["January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"];
+/* ---------- language (Arabic / English) ----------
+   Default: Arabic on a truly first run (Mohamed is Arabic-first and the
+   toggle is obvious in the header and on the welcome screen); existing
+   users who already have dashboard data but no saved language choice
+   keep English so nothing flips under them. Choice persists locally. */
+const LANG_KEY = "me2027.lang.v1";
+const GUEST_KEY = "me2027.guestChosen.v1";
+const STRINGS = {
+  en: {
+    appTitle: "Me 2027 — Personal Planning Dashboard",
+    installApp: "Install app",
+    installHint: "Tip: add this page to your home screen to use it like an app — it works offline and your data stays on this device.",
+    dismiss: "Dismiss",
+    tabHabits: "Habits", tabMoney: "Money", tabLists: "Lists",
+    tabReminders: "Reminders", tabFocus: "Focus",
+    yearLineLabel: "One line for the year", yearLinePh: "2027 is the year I…",
+    goals: "Goals", yearMap: "Year map", lookBack: "Look back at 2026",
+    addGoal: "+ Add a goal", addGoalTitle: "Add a goal", editGoal: "Edit goal",
+    goal: "Goal", goalPh: "e.g. Read 24 books", category: "Category",
+    targetDate: "Target date", noteOptional: "Note (optional)",
+    noteGoalPh: "How will you get there?", progress: "Progress",
+    saveGoal: "Save goal", cancel: "Cancel",
+    addHabitTitle: "Add a habit", habit: "Habit", habitPh: "e.g. Drink 2L water",
+    detailOptional: "Detail (optional)", detailPh: "A small reminder",
+    saveHabit: "Save habit", journal: "Journal", howDay: "How was your day?",
+    saveEntry: "Save entry", savingsGoal: "Savings goal", label: "Label",
+    target: "Target", save: "Save", addMoney: "Add money entry", kind: "Kind",
+    income: "Income", expense: "Expense", savings: "Savings", amount: "Amount",
+    noteMoneyPh: "What was it for?", addEntry: "Add entry",
+    notifyTitle: "🔔 Reminder notifications",
+    notifyNote: "In the browser/PWA, reminders fire reliably while the app is open or recently used. In the Android app, they are scheduled on the phone and fire even when the app is closed.",
+    allowNotifications: "Allow notifications",
+    addReminder: "Add a reminder", editReminder: "Edit reminder",
+    reminderWhat: "What do you have to do?", reminderWhatPh: "e.g. Submit the assignment",
+    dateTime: "Date & time", remindBefore: "Remind me before",
+    atTime: "At the time", min5: "5 minutes before", min15: "15 minutes before",
+    min30: "30 minutes before", hour1: "1 hour before", day1: "1 day before",
+    custom: "Custom…", customLead: "Custom lead time (minutes)", customLeadPh: "e.g. 45",
+    noteReminderPh: "Anything to remember?", saveReminder: "Save reminder",
+    saveChanges: "Save changes", cancelEdit: "Cancel edit",
+    upcoming: "Upcoming", pastDone: "Past & done",
+    focusTimer: "⏱️ Focus timer", focusWhat: "What are you studying / doing?",
+    focusWhatPh: "e.g. Database Systems revision", minUnit: "min",
+    customMinutes: "Custom minutes", customMinPh: "e.g. 90", set: "Set",
+    ready: "Ready", stopwatch: "⏲️ Stopwatch", start: "Start", pause: "Pause",
+    resume: "Resume", reset: "Reset", lap: "Lap", focusSessions: "Focus sessions",
+    account: "Account", yourAccount: "Your account", closeAccount: "Close account",
+    guestExplain: "Guest: no sign-in needed. Your data stays only on this device — if you delete the app or clear the browser, it is gone.",
+    accountExplain: "With an account: your dashboard is saved online. Delete the app, install it again, sign in, and your data comes back. You can also use the same account on your phone and computer.",
+    configNote: "☁️ Cloud sync is not configured yet on this copy of the app, so sign-in is disabled for now. You can keep using everything as a guest — your data is saved on this device.",
+    signIn: "Sign in", createAccount: "Create account", email: "Email",
+    password: "Password", passwordPh: "At least 6 characters",
+    forgot: "Forgot password?", continueGuest: "Continue as guest",
+    syncNow: "Sync now", signOut: "Sign out",
+    signOutNote: "Signing out keeps a copy of your data on this device as a guest. Your online copy stays saved in your account.",
+    madeBy: "Made by Mohamed Ebrahim.",
+    footerNote: "Guest data stays on this device. With an account, your dashboard syncs online so it comes back after reinstalling.",
+    welcomeTitle: "Welcome to Me 2027",
+    welcomeSub: "Your year, planned: goals, habits, money, lists, reminders and focus.",
+    or: "or",
+    googleNoteEmpty: "Google sign-in is not set up yet on this copy. Email sign-in and guest mode work as usual.",
+    googleNoteNative: "Google sign-in works in the browser version. In this app, sign in with email — it works everywhere.",
+    googleNoteFail: "Google sign-in could not load (check your connection). Email sign-in and guest mode still work.",
+    profile: "Profile", displayName: "Display name", displayNamePh: "Your name",
+    uploadPhoto: "Upload a picture", changePhoto: "Change picture",
+    removePhoto: "Remove picture", saveProfile: "Save profile",
+    photoHint: "A small picture, saved with your dashboard. It syncs with your account; as a guest it stays on this device.",
+    photoTooLarge: "That picture is still too large after shrinking. Try a smaller or simpler image.",
+    photoInvalid: "Please choose an image file.",
+    photoSaved: "Profile saved ✓",
+    guest: "Guest", signedInAs: "Signed in as {email}",
+    guestUsing: "You are using Me 2027 as a guest.",
+    statusLine: "Status: {status}. Changes save automatically while you are signed in.",
+    syncing: "Syncing…", synced: "Synced ✓", offline: "Offline — will sync",
+    syncProblem: "Sync problem", signedIn: "Signed in",
+    all: "All", general: "General",
+    noGoals: "No goals here yet. Add your first one below.",
+    targetPrefix: "Target {date}", add10: "Add 10 percent to {title}",
+    editItem: "Edit {title}", deleteItem: "Delete {title}",
+    completePct: "{value}% complete",
+    dayToGo: "1 day to go", daysToGo: "{days} days to go",
+    dayOfYear: "Day {day} of 2027 · {left} days left",
+    yearComplete: "2027 complete — time to look back",
+    strongest: "Strongest habit this week", strongestCount: "Strongest habit this week ({count}×)",
+    savedSoFar: "Saved so far", goalsCompleted: "Goals completed",
+    keep: "Keep", stop: "Stop", startCard: "Start",
+    keepPrompt: "What worked this year?", stopPrompt: "What drained you?",
+    startPrompt: "What do you want more of?", add: "Add", addTo: "Add to {title}",
+    prevWeek: "Previous week", nextWeek: "Next week",
+    habitsDonePct: "{value}% of habits done", today: "Today",
+    ofCount: "{done} of {total}", editHabits: "Edit habits", done: "Done",
+    addHabit: "+ Add habit",
+    mood0: "Rough", mood1: "Not great", mood2: "Okay", mood3: "Good", mood4: "Great",
+    noJournal: "No entries yet. Pick a mood, write a line, save it.",
+    deleteJournal: "Delete journal entry",
+    savingsProgress: "Savings progress {value}%",
+    savedOf: "{saved} of {target} saved",
+    savedSetTarget: "{saved} saved — set a target below",
+    expenses: "Expenses", leftOver: "Left over", noMoney: "No money entries yet. Add your first one above.",
+    deleteMoney: "Delete money entry",
+    openItems: "{count} open items", deleteList: "Delete list {title}",
+    markDone: "Mark {title} done", markNotDone: "Mark {title} not done",
+    newList: "New list", listName: "List name", create: "Create",
+    deleteGoalConfirm: "Delete goal \"{title}\"?",
+    deleteHabitConfirm: "Delete habit \"{title}\" and its check-ins?",
+    deleteListConfirm: "Delete list \"{title}\"?",
+    deleteReminderConfirm: "Delete reminder \"{title}\"?",
+    welcomeBack: "Welcome back — your saved dashboard is loaded.",
+    signedInSaved: "Signed in — your dashboard is saved to your account.",
+    syncProblemToast: "Signed in, but sync hit a problem. Your data is safe on this device; tap Sync now to retry.",
+    sessionExpired: "Your sign-in expired. Please sign in again — your data is still on this device.",
+    continuingGuest: "Continuing as guest — data stays on this device.",
+    creatingAccount: "Creating your account…", signingIn: "Signing in…",
+    configNot: "Cloud sync is not configured yet on this copy of the app.",
+    somethingWrong: "Something went wrong. Please try again.",
+    resetSent: "Password reset email sent. Check your inbox, then sign in with the new password.",
+    resetTypeEmail: "Type your email above first, then tap Forgot password.",
+    resetFail: "Could not send the reset email. Please try again.",
+    signedOutToast: "Signed out. Your data stays on this device as a guest, and online in your account.",
+    syncedToast: "Synced ✓",
+    syncRetry: "Sync problem — check your connection and try again.",
+    leadAt: "at the time", leadDay: "1 day before", leadHour: "1 hour before",
+    leadHours: "{count} hours before", leadMin: "{count} min before",
+    dueNow: "due now", inTime: "in {text}", timeAgo: "{text} ago",
+    duePrefix: "Due {when}", comingUp: "{count} coming up",
+    noUpcoming: "Nothing coming up. Add a reminder above and Me 2027 will nudge you before it is due.",
+    noPast: "No past reminders yet.", reminderSaved: "Reminder saved 🔔",
+    notifAllowed: "Notifications allowed ✓", notifOn: "Notifications are on ✓",
+    notifNotAllowed: "Notifications not allowed — reminders will show inside the app.",
+    notifFail: "Could not enable notifications here — reminders will show inside the app.",
+    notifyNative: "Android app: reminders are scheduled on your phone and fire even when the app is closed.",
+    notifyUnsupported: "This browser does not support notifications. Reminders will still show inside the app.",
+    notifyGranted: "Notifications are on ✓ — you will be reminded before things are due.",
+    notifyBlocked: "Notifications are blocked in your browser settings. Allow them there, or reminders will only show inside the app.",
+    notifyDefault: "Allow notifications so Me 2027 can remind you before something is due.",
+    focusing: "Focusing", paused: "Paused", lapLabel: "Lap {count}",
+    focusedToday: "Focused today", focusedTotal: "Focused in total",
+    sessionsDone: "Sessions done",
+    noFocus: "No focus sessions yet. Set a timer, study, and it will be logged here.",
+    timesUp: "⏱️ Time's up: {label}",
+    focusedFor: "You focused for {minutes} minutes. Nice work!",
+    timerAway: "⏱️ Your focus timer finished while you were away.",
+    sessionSaved: "Session saved to your focus history ✓",
+    stopwatchSession: "Stopwatch session", focusDefault: "Focus",
+    timerKind: "timer", stopwatchKind: "stopwatch",
+    focusLeftPct: "{value}% of focus time left",
+    err_EMAIL_EXISTS: "This email already has an account. Try signing in instead.",
+    err_INVALID_LOGIN_CREDENTIALS: "Email or password is wrong. Check them and try again.",
+    err_EMAIL_NOT_FOUND: "No account with this email. Create an account first.",
+    err_INVALID_PASSWORD: "Email or password is wrong. Check them and try again.",
+    err_WEAK_PASSWORD: "Password is too weak — use at least 6 characters.",
+    err_INVALID_EMAIL: "That email address does not look right.",
+    err_TOO_MANY_ATTEMPTS_TRY_LATER: "Too many tries. Wait a little, then try again.",
+    err_OPERATION_NOT_ALLOWED: "This sign-in method is not enabled yet for this app.",
+    err_USER_DISABLED: "This account has been disabled.",
+    err_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL: "This email already has an account with a different sign-in method. Sign in with email and password instead.",
+    err_FEDERATED_USER_ID_ALREADY_LINKED: "This Google account is already linked to another account.",
+    err_INVALID_IDP_RESPONSE: "Google sign-in did not complete. Please try again.",
+    err_MISSING_OR_INVALID_NONCE: "Google sign-in did not complete. Please try again.",
+  },
+  ar: {
+    appTitle: "Me 2027 — داشبورد تخطيط سنتك",
+    installApp: "ثبّت التطبيق",
+    installHint: "نصيحة: ضيف الصفحة دي لشاشة موبايلك الرئيسية عشان تستخدمها كتطبيق — بتشتغل من غير نت وبياناتك على جهازك.",
+    dismiss: "إغلاق",
+    tabHabits: "العادات", tabMoney: "الفلوس", tabLists: "القوائم",
+    tabReminders: "التذكيرات", tabFocus: "التركيز",
+    yearLineLabel: "جملة واحدة للسنة", yearLinePh: "2027 هي السنة اللي…",
+    goals: "الأهداف", yearMap: "خريطة السنة", lookBack: "نظرة على 2026",
+    addGoal: "+ ضيف هدف", addGoalTitle: "ضيف هدف", editGoal: "عدّل الهدف",
+    goal: "الهدف", goalPh: "مثال: أقرأ 24 كتاب", category: "التصنيف",
+    targetDate: "تاريخ الهدف", noteOptional: "ملاحظة (اختياري)",
+    noteGoalPh: "هتوصل له إزاي؟", progress: "التقدم",
+    saveGoal: "احفظ الهدف", cancel: "إلغاء",
+    addHabitTitle: "ضيف عادة", habit: "العادة", habitPh: "مثال: أشرب 2 لتر مية",
+    detailOptional: "تفصيلة (اختياري)", detailPh: "تذكير صغير",
+    saveHabit: "احفظ العادة", journal: "اليوميات", howDay: "يومك كان عامل إيه؟",
+    saveEntry: "احفظ", savingsGoal: "هدف الادخار", label: "الاسم",
+    target: "المبلغ المستهدف", save: "احفظ", addMoney: "ضيف حركة فلوس", kind: "النوع",
+    income: "دخل", expense: "مصروف", savings: "ادخار", amount: "المبلغ",
+    noteMoneyPh: "كانت ليه؟", addEntry: "ضيف الحركة",
+    notifyTitle: "🔔 إشعارات التذكير",
+    notifyNote: "في المتصفح، التذكيرات بتوصلك والتطبيق مفتوح أو لسه مستخدمه قريب. في تطبيق الأندرويد، بتتجدول على الموبايل وبتوصلك حتى والتطبيق مقفول.",
+    allowNotifications: "اسمح بالإشعارات",
+    addReminder: "ضيف تذكير", editReminder: "عدّل التذكير",
+    reminderWhat: "وراك إيه؟", reminderWhatPh: "مثال: أسلّم التكليف",
+    dateTime: "التاريخ والوقت", remindBefore: "فكّرني قبلها بـ",
+    atTime: "في نفس المعاد", min5: "5 دقائق", min15: "15 دقيقة",
+    min30: "30 دقيقة", hour1: "ساعة", day1: "يوم",
+    custom: "مدة تانية…", customLead: "قبلها بكام دقيقة؟", customLeadPh: "مثال: 45",
+    noteReminderPh: "في حاجة تفتكرها؟", saveReminder: "احفظ التذكير",
+    saveChanges: "احفظ التعديل", cancelEdit: "إلغاء التعديل",
+    upcoming: "اللي جاي", pastDone: "اللي فات واللي خلص",
+    focusTimer: "⏱️ مؤقّت التركيز", focusWhat: "بتذاكر / بتعمل إيه؟",
+    focusWhatPh: "مثال: مراجعة قواعد البيانات", minUnit: "دقيقة",
+    customMinutes: "دقائق من اختيارك", customMinPh: "مثال: 90", set: "ظبّط",
+    ready: "جاهز", stopwatch: "⏲️ ساعة إيقاف", start: "ابدأ", pause: "إيقاف مؤقت",
+    resume: "كمّل", reset: "تصفير", lap: "لفة", focusSessions: "جلسات التركيز",
+    account: "الحساب", yourAccount: "حسابك", closeAccount: "إغلاق الحساب",
+    guestExplain: "كضيف: من غير تسجيل. بياناتك على الجهاز ده بس — لو مسحت التطبيق أو نظّفت المتصفح، هتضيع.",
+    accountExplain: "بحساب: داشبوردك بتتحفظ أونلاين. امسح التطبيق ونزّله تاني وسجّل دخول، وبياناتك هترجع. وتقدر تستخدم نفس الحساب على الموبايل والكمبيوتر.",
+    configNote: "☁️ المزامنة لسه مش مفعّلة في النسخة دي، فتسجيل الدخول مقفول دلوقتي. تقدر تكمل كضيف عادي — بياناتك محفوظة على جهازك.",
+    signIn: "تسجيل الدخول", createAccount: "إنشاء حساب", email: "الإيميل",
+    password: "كلمة السر", passwordPh: "6 حروف على الأقل",
+    forgot: "نسيت كلمة السر؟", continueGuest: "كمّل كضيف",
+    syncNow: "زامن دلوقتي", signOut: "تسجيل الخروج",
+    signOutNote: "تسجيل الخروج بيخلي نسخة من بياناتك على الجهاز ده كضيف، ونسختك الأونلاين محفوظة في حسابك.",
+    madeBy: "من صنع محمد إبراهيم",
+    footerNote: "بيانات الضيف على الجهاز ده بس. وبحساب، داشبوردك بتتزامن أونلاين وبترجع لك بعد إعادة التثبيت.",
+    welcomeTitle: "أهلًا بيك في Me 2027",
+    welcomeSub: "سنتك متخططة: أهداف وعادات وفلوس وقوائم وتذكيرات وتركيز.",
+    or: "أو",
+    googleNoteEmpty: "تسجيل الدخول بجوجل لسه مش مفعّل في النسخة دي. تسجيل الدخول بالإيميل ووضع الضيف شغالين عادي.",
+    googleNoteNative: "تسجيل الدخول بجوجل شغال في نسخة المتصفح. في التطبيق ده سجّل بالإيميل — شغال في كل مكان.",
+    googleNoteFail: "تسجيل الدخول بجوجل ما حمّلش (اتأكد من النت). تسجيل الدخول بالإيميل ووضع الضيف شغالين.",
+    profile: "الملف الشخصي", displayName: "اسمك اللي يظهر", displayNamePh: "اسمك",
+    uploadPhoto: "ارفع صورة", changePhoto: "غيّر الصورة",
+    removePhoto: "امسح الصورة", saveProfile: "احفظ الملف الشخصي",
+    photoHint: "صورة صغيرة بتتحفظ مع داشبوردك. بتتزامن مع حسابك، وكضيف بتفضل على الجهاز ده.",
+    photoTooLarge: "الصورة لسه كبيرة حتى بعد تصغيرها. جرّب صورة أصغر أو أبسط.",
+    photoInvalid: "اختار ملف صورة من فضلك.",
+    photoSaved: "اتحفظ الملف الشخصي ✓",
+    guest: "ضيف", signedInAs: "مسجل دخول بـ {email}",
+    guestUsing: "إنت بتستخدم Me 2027 كضيف.",
+    statusLine: "الحالة: {status}. التعديلات بتتحفظ لوحدها وإنت مسجل دخول.",
+    syncing: "بيزامن…", synced: "متزامن ✓", offline: "مفيش نت — هيزامن بعدين",
+    syncProblem: "مشكلة في المزامنة", signedIn: "مسجل دخول",
+    all: "الكل", general: "عام",
+    noGoals: "لسه مفيش أهداف هنا. ضيف أول هدف تحت.",
+    targetPrefix: "الهدف: {date}", add10: "زوّد 10% على {title}",
+    editItem: "عدّل {title}", deleteItem: "امسح {title}",
+    completePct: "اكتمل {value}%",
+    dayToGo: "باقي يوم واحد", daysToGo: "باقي {days} يوم",
+    dayOfYear: "اليوم {day} من 2027 · باقي {left} يوم",
+    yearComplete: "2027 خلصت — وقت النظرة للورا",
+    strongest: "أقوى عادة الأسبوع ده", strongestCount: "أقوى عادة الأسبوع ده ({count} مرة)",
+    savedSoFar: "اللي ادخرته لحد دلوقتي", goalsCompleted: "أهداف اكتملت",
+    keep: "كمّل", stop: "وقّف", startCard: "ابدأ",
+    keepPrompt: "إيه اللي نجح السنة دي؟", stopPrompt: "إيه اللي استنزفك؟",
+    startPrompt: "عاوز إيه أكتر؟", add: "ضيف", addTo: "ضيف لـ {title}",
+    prevWeek: "الأسبوع اللي فات", nextWeek: "الأسبوع الجاي",
+    habitsDonePct: "خلصت {value}% من العادات", today: "النهارده",
+    ofCount: "{done} من {total}", editHabits: "عدّل العادات", done: "خلاص",
+    addHabit: "+ ضيف عادة",
+    mood0: "صعب", mood1: "مش أوي", mood2: "عادي", mood3: "كويس", mood4: "رائع",
+    noJournal: "لسه مفيش حاجة. اختار مزاجك واكتب سطر واحفظه.",
+    deleteJournal: "امسح تدوينة اليوميات",
+    savingsProgress: "تقدم الادخار {value}%",
+    savedOf: "ادخرت {saved} من {target}",
+    savedSetTarget: "ادخرت {saved} — حدد مبلغ مستهدف تحت",
+    expenses: "المصروفات", leftOver: "اللي فاضل", noMoney: "لسه مفيش حركات فلوس. ضيف أول واحدة فوق.",
+    deleteMoney: "امسح حركة الفلوس",
+    openItems: "{count} حاجة لسه مفتوحة", deleteList: "امسح قائمة {title}",
+    markDone: "علّم {title} كخلصت", markNotDone: "علّم {title} كلسه مخلصتش",
+    newList: "قائمة جديدة", listName: "اسم القائمة", create: "إنشاء",
+    deleteGoalConfirm: "تمسح هدف \"{title}\"؟",
+    deleteHabitConfirm: "تمسح عادة \"{title}\" وتسجيلاتها؟",
+    deleteListConfirm: "تمسح قائمة \"{title}\"؟",
+    deleteReminderConfirm: "تمسح تذكير \"{title}\"؟",
+    welcomeBack: "أهلًا بعودتك — داشبوردك المحفوظة اتحمّلت.",
+    signedInSaved: "سجلت دخول — داشبوردك محفوظة في حسابك.",
+    syncProblemToast: "سجلت دخول بس المزامنة فيها مشكلة. بياناتك في أمان على جهازك؛ دوس «زامن دلوقتي» للمحاولة تاني.",
+    sessionExpired: "تسجيل دخولك انتهى. سجّل دخول تاني — بياناتك لسه على جهازك.",
+    continuingGuest: "مكمّل كضيف — البيانات على الجهاز ده بس.",
+    creatingAccount: "بنعمل حسابك…", signingIn: "بنسلّج دخولك…",
+    configNot: "المزامنة لسه مش مفعّلة في النسخة دي.",
+    somethingWrong: "حصلت مشكلة. جرّب تاني.",
+    resetSent: "بعتنا إيميل إعادة تعيين كلمة السر. بص في بريدك وسجّل دخول بالجديدة.",
+    resetTypeEmail: "اكتب إيميلك فوق الأول وبعدين دوس «نسيت كلمة السر».",
+    resetFail: "معرفناش نبعت إيميل إعادة التعيين. جرّب تاني.",
+    signedOutToast: "سجلت خروج. بياناتك على الجهاز ده كضيف، وأونلاين في حسابك.",
+    syncedToast: "متزامن ✓",
+    syncRetry: "مشكلة في المزامنة — اتأكد من النت وجرّب تاني.",
+    leadAt: "في نفس المعاد", leadDay: "قبلها بيوم", leadHour: "قبلها بساعة",
+    leadHours: "قبلها بـ {count} ساعة", leadMin: "قبلها بـ {count} دقيقة",
+    dueNow: "معاده دلوقتي", inTime: "بعد {text}", timeAgo: "من {text}",
+    duePrefix: "المعاد: {when}", comingUp: "{count} جايين",
+    noUpcoming: "مفيش حاجة جاية. ضيف تذكير فوق وMe 2027 هيفكّرك قبل معاده.",
+    noPast: "لسه مفيش تذكيرات فاتت.", reminderSaved: "اتحفظ التذكير 🔔",
+    notifAllowed: "الإشعارات مسموحة ✓", notifOn: "الإشعارات شغالة ✓",
+    notifNotAllowed: "الإشعارات مش مسموحة — التذكيرات هتظهر جوه التطبيق.",
+    notifFail: "معرفناش نفعّل الإشعارات هنا — التذكيرات هتظهر جوه التطبيق.",
+    notifyNative: "تطبيق الأندرويد: التذكيرات متجدولة على موبايلك وبتوصلك حتى والتطبيق مقفول.",
+    notifyUnsupported: "المتصفح ده مش بيدعم الإشعارات. التذكيرات هتظهر جوه التطبيق.",
+    notifyGranted: "الإشعارات شغالة ✓ — هنفكّرك قبل المواعيد.",
+    notifyBlocked: "الإشعارات مقفولة من إعدادات المتصفح. اسمح بيها من هناك، أو التذكيرات هتظهر جوه التطبيق بس.",
+    notifyDefault: "اسمح بالإشعارات عشان Me 2027 يفكّرك قبل مواعيدك.",
+    focusing: "مركّز", paused: "متوقف مؤقتًا", lapLabel: "لفة {count}",
+    focusedToday: "تركيز النهارده", focusedTotal: "التركيز كله",
+    sessionsDone: "جلسات خلصت",
+    noFocus: "لسه مفيش جلسات تركيز. ظبّط المؤقّت وذاكر، وهتتسجل هنا.",
+    timesUp: "⏱️ الوقت خلص: {label}",
+    focusedFor: "ركّزت {minutes} دقيقة. عاش!",
+    timerAway: "⏱️ مؤقّت التركيز خلص وإنت بعيد.",
+    sessionSaved: "اتحفظت الجلسة في سجل تركيزك ✓",
+    stopwatchSession: "جلسة ساعة إيقاف", focusDefault: "تركيز",
+    timerKind: "مؤقّت", stopwatchKind: "ساعة إيقاف",
+    focusLeftPct: "باقي {value}% من وقت التركيز",
+    err_EMAIL_EXISTS: "الإيميل ده عنده حساب أصلًا. جرّب تسجل دخول بدل كده.",
+    err_INVALID_LOGIN_CREDENTIALS: "الإيميل أو كلمة السر غلط. راجعهم وجرّب تاني.",
+    err_EMAIL_NOT_FOUND: "مفيش حساب بالإيميل ده. اعمل حساب الأول.",
+    err_INVALID_PASSWORD: "الإيميل أو كلمة السر غلط. راجعهم وجرّب تاني.",
+    err_WEAK_PASSWORD: "كلمة السر ضعيفة — خليها 6 حروف على الأقل.",
+    err_INVALID_EMAIL: "الإيميل ده شكله مش صح.",
+    err_TOO_MANY_ATTEMPTS_TRY_LATER: "محاولات كتير. استنى شوية وجرّب تاني.",
+    err_OPERATION_NOT_ALLOWED: "طريقة تسجيل الدخول دي لسه مش مفعّلة في التطبيق.",
+    err_USER_DISABLED: "الحساب ده متعطّل.",
+    err_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL: "الإيميل ده عنده حساب بطريقة تسجيل تانية. سجّل دخول بالإيميل وكلمة السر بدل كده.",
+    err_FEDERATED_USER_ID_ALREADY_LINKED: "حساب جوجل ده مربوط بحساب تاني أصلًا.",
+    err_INVALID_IDP_RESPONSE: "تسجيل الدخول بجوجل ما كملش. جرّب تاني.",
+    err_MISSING_OR_INVALID_NONCE: "تسجيل الدخول بجوجل ما كملش. جرّب تاني.",
+  },
+};
+const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+  "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+
+function initialLang() {
+  try {
+    const stored = localStorage.getItem(LANG_KEY);
+    if (stored === "ar" || stored === "en") return stored;
+    return localStorage.getItem(STORAGE_KEY) ? "en" : "ar";
+  } catch (err) {
+    return "ar";
+  }
+}
+let lang = initialLang();
+
+function t(key, vars) {
+  let text = (STRINGS[lang] && STRINGS[lang][key]) || STRINGS.en[key] || key;
+  if (vars) {
+    Object.keys(vars).forEach((name) => {
+      text = text.split("{" + name + "}").join(String(vars[name]));
+    });
+  }
+  return text;
+}
+
+function locale() {
+  return lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB";
+}
+
+function monthName(index) {
+  return lang === "ar" ? MONTHS_AR[index] : MONTHS[index];
+}
+
+/* Translate static markup (data-i18n / data-i18n-ph / data-i18n-aria)
+   and flip direction. Dynamic content re-renders through t(). */
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = t("appTitle");
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+    el.setAttribute("placeholder", t(el.dataset.i18nPh));
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    el.setAttribute("aria-label", t(el.dataset.i18nAria));
+  });
+  document.querySelectorAll(".lang-toggle").forEach((btn) => {
+    btn.textContent = lang === "ar" ? "EN" : "عربي";
+    btn.setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل للعربي");
+  });
+}
+
+function setLanguage(next) {
+  lang = next === "ar" ? "ar" : "en";
+  try { localStorage.setItem(LANG_KEY, lang); } catch (err) { /* ignore */ }
+  applyLanguage();
+  renderAll();
+  renderGoogleButtons();
+}
+
 
 function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -98,6 +471,7 @@ function seedState() {
       },
     ],
     focusSessions: [], // [{ id, label, minutes, endedAt, day, kind }]
+    profile: { name: "", avatar: "" }, // avatar: small data URL (<=~50KB)
   };
 }
 
@@ -126,6 +500,13 @@ function normalizeState(raw) {
     notifiedAt: r.notifiedAt ? Number(r.notifiedAt) : null,
   }));
   next.focusSessions = next.focusSessions.filter((s) => s && s.endedAt);
+  const rawProfile = (raw.profile && typeof raw.profile === "object") ? raw.profile : {};
+  next.profile = {
+    name: String(rawProfile.name || "").slice(0, 60),
+    avatar: typeof rawProfile.avatar === "string" &&
+      (rawProfile.avatar.startsWith("data:image/") || rawProfile.avatar.startsWith("https://"))
+      ? rawProfile.avatar : "",
+  };
   next.updatedAt = Number(raw.updatedAt) || 0;
   next.localModified = Boolean(raw.localModified);
   next.version = 1;
@@ -222,7 +603,7 @@ function ring(pct, size, color, label) {
   const fontSize = Math.round(size * 0.24);
   return (
     '<svg class="ring" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '"' +
-    ' role="img" aria-label="' + esc(label || value + "% complete") + '">' +
+    ' role="img" aria-label="' + esc(label || t("completePct", { value })) + '">' +
     '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="' + stroke + '"/>' +
     '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + stroke + '"' +
     ' stroke-linecap="round" stroke-dasharray="' + filled.toFixed(1) + " " + c.toFixed(1) + '"' +
@@ -256,13 +637,13 @@ function renderCountdown() {
   const end = new Date(2028, 0, 1);
   if (now < start) {
     const days = Math.ceil((start - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-    el.textContent = days + (days === 1 ? " day to go" : " days to go");
+    el.textContent = days === 1 ? t("dayToGo") : t("daysToGo", { days });
   } else if (now < end) {
     const dayOfYear = Math.floor((now - start) / 86400000) + 1;
     const left = Math.ceil((end - now) / 86400000);
-    el.textContent = "Day " + dayOfYear + " of 2027 · " + left + " days left";
+    el.textContent = t("dayOfYear", { day: dayOfYear, left });
   } else {
-    el.textContent = "2027 complete — time to look back";
+    el.textContent = t("yearComplete");
   }
 }
 
@@ -278,26 +659,26 @@ function renderGoals() {
     (g) => ui.categoryFilter === "All" || g.category === ui.categoryFilter
   );
   if (!visible.length) {
-    grid.innerHTML = '<div class="empty-note">No goals here yet. Add your first one below.</div>';
+    grid.innerHTML = '<div class="empty-note">' + esc(t("noGoals")) + '</div>';
   } else {
     grid.innerHTML = visible.map((goal) => {
       const color = goalColor(goal.category);
       const meta = goal.targetDate
-        ? "Target " + parseDay(goal.targetDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+        ? t("targetPrefix", { date: parseDay(goal.targetDate).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" }) })
         : "";
       return (
         '<article class="goal-card' + (goal.done ? " is-done" : "") + '">' +
         ring(goal.progress, 68, color, goal.title + ": " + goal.progress + "%") +
         '<div class="goal-body">' +
         '<div class="goal-title" dir="auto">' + esc(goal.title) + "</div>" +
-        '<div class="goal-cat" dir="auto">' + esc(goal.category || "General") + "</div>" +
+        '<div class="goal-cat" dir="auto">' + esc(goal.category || t("general")) + "</div>" +
         (goal.note ? '<div class="goal-note" dir="auto">' + esc(goal.note) + "</div>" : "") +
         (meta ? '<div class="goal-meta">' + esc(meta) + "</div>" : "") +
         "</div>" +
         '<div class="goal-actions">' +
-        '<button type="button" class="chip-btn" data-action="goal-plus" data-id="' + goal.id + '" aria-label="Add 10 percent to ' + esc(goal.title) + '">+10%</button>' +
-        '<button type="button" class="icon-btn" data-action="goal-edit" data-id="' + goal.id + '" aria-label="Edit ' + esc(goal.title) + '">✎</button>' +
-        '<button type="button" class="icon-btn" data-action="goal-delete" data-id="' + goal.id + '" aria-label="Delete ' + esc(goal.title) + '">🗑</button>' +
+        '<button type="button" class="chip-btn" data-action="goal-plus" data-id="' + goal.id + '" aria-label="' + esc(t("add10", { title: goal.title })) + '">+10%</button>' +
+        '<button type="button" class="icon-btn" data-action="goal-edit" data-id="' + goal.id + '" aria-label="' + esc(t("editItem", { title: goal.title })) + '">✎</button>' +
+        '<button type="button" class="icon-btn" data-action="goal-delete" data-id="' + goal.id + '" aria-label="' + esc(t("deleteItem", { title: goal.title })) + '">🗑</button>' +
         "</div></article>"
       );
     }).join("");
@@ -309,14 +690,14 @@ function renderGoals() {
   if (!categories.includes(ui.categoryFilter)) ui.categoryFilter = "All";
   document.getElementById("categoryFilters").innerHTML = categories.map((cat) =>
     '<button type="button" class="filter-pill' + (cat === ui.categoryFilter ? " is-active" : "") +
-    '" data-action="goal-filter" data-cat="' + esc(cat) + '" dir="auto">' + esc(cat) + "</button>"
+    '" data-action="goal-filter" data-cat="' + esc(cat) + '" dir="auto">' + esc(cat === "All" ? t("all") : cat) + "</button>"
   ).join("");
 }
 
 function openGoalForm(goal) {
   const form = document.getElementById("goalForm");
   ui.editingGoalId = goal ? goal.id : null;
-  document.getElementById("goalFormTitle").textContent = goal ? "Edit goal" : "Add a goal";
+  document.getElementById("goalFormTitle").textContent = goal ? t("editGoal") : t("addGoalTitle");
   form.elements.title.value = goal ? goal.title : "";
   form.elements.category.value = goal ? goal.category : "";
   form.elements.targetDate.value = goal ? goal.targetDate || "" : "";
@@ -330,7 +711,7 @@ function openGoalForm(goal) {
 /* ---------- year map ---------- */
 function renderYearMap() {
   const wrap = document.getElementById("yearMap");
-  wrap.innerHTML = MONTHS.map((name, index) => {
+  wrap.innerHTML = MONTHS.map((unused, index) => {
     const goals = state.goals.filter((g) => {
       if (!g.targetDate) return false;
       const d = parseDay(g.targetDate);
@@ -338,7 +719,7 @@ function renderYearMap() {
     });
     return (
       '<article class="month-card' + (goals.length ? "" : " is-empty") + '">' +
-      "<h3>" + name + "</h3>" +
+      "<h3>" + esc(monthName(index)) + "</h3>" +
       (goals.length
         ? "<ul>" + goals.map((g) => '<li dir="auto">' + esc(g.title) + "</li>").join("") + "</ul>"
         : '<span class="muted">—</span>') +
@@ -373,10 +754,10 @@ function renderLookback() {
   const stats = [
     {
       value: strongest ? strongest.habit.title : "—",
-      label: strongest ? "Strongest habit this week (" + strongest.count + "×)" : "Strongest habit this week",
+      label: strongest ? t("strongestCount", { count: strongest.count }) : t("strongest"),
     },
-    { value: fmtNumber(totals.savings), label: "Saved so far" },
-    { value: doneGoals + " / " + state.goals.length, label: "Goals completed" },
+    { value: fmtNumber(totals.savings), label: t("savedSoFar") },
+    { value: doneGoals + " / " + state.goals.length, label: t("goalsCompleted") },
   ];
   document.getElementById("lookbackStats").innerHTML = stats.map((s) =>
     '<div class="stat-card"><div class="stat-value" dir="auto">' + esc(s.value) +
@@ -384,9 +765,9 @@ function renderLookback() {
   ).join("");
 
   const sections = [
-    { kind: "keep", title: "Keep", prompt: "What worked this year?" },
-    { kind: "stop", title: "Stop", prompt: "What drained you?" },
-    { kind: "start", title: "Start", prompt: "What do you want more of?" },
+    { kind: "keep", title: t("keep"), prompt: t("keepPrompt") },
+    { kind: "stop", title: t("stop"), prompt: t("stopPrompt") },
+    { kind: "start", title: t("startCard"), prompt: t("startPrompt") },
   ];
   document.getElementById("lookbackCards").innerHTML = sections.map((section) => {
     const items = state.review.filter((item) => item.kind === section.kind);
@@ -398,13 +779,13 @@ function renderLookback() {
       items.map((item) =>
         '<li><span dir="auto">' + esc(item.text) + "</span>" +
         '<button type="button" class="icon-btn" data-action="review-delete" data-id="' + item.id +
-        '" aria-label="Delete ' + esc(item.text) + '">×</button></li>'
+        '" aria-label="' + esc(t("deleteItem", { title: item.text })) + '">×</button></li>'
       ).join("") +
       "</ul>" +
       '<form class="review-add" data-kind="' + section.kind + '">' +
-      '<label class="sr-only" for="review-' + section.kind + '">Add to ' + section.title + "</label>" +
-      '<input id="review-' + section.kind + '" name="text" dir="auto" maxlength="160" placeholder="Add to ' + section.title + '…">' +
-      '<button type="submit">Add</button></form>' +
+      '<label class="sr-only" for="review-' + section.kind + '">' + esc(t("addTo", { title: section.title })) + "</label>" +
+      '<input id="review-' + section.kind + '" name="text" dir="auto" maxlength="160" placeholder="' + esc(t("addTo", { title: section.title })) + '…">' +
+      '<button type="submit">' + esc(t("add")) + '</button></form>' +
       "</article>"
     );
   }).join("");
@@ -425,7 +806,7 @@ function renderWeekStrip() {
   const selected = parseDay(ui.selectedDay);
   const sunday = addDays(ui.selectedDay, -selected.getDay());
   const cells = [
-    '<button type="button" class="day-cell" data-action="week-prev" aria-label="Previous week"><span aria-hidden="true">‹</span></button>',
+    '<button type="button" class="day-cell" data-action="week-prev" aria-label="' + esc(t("prevWeek")) + '"><span aria-hidden="true">‹</span></button>',
   ];
   for (let i = 0; i < 7; i += 1) {
     const day = addDays(sunday, i);
@@ -436,14 +817,14 @@ function renderWeekStrip() {
       '<button type="button" class="day-cell' + (day === ui.selectedDay ? " is-selected" : "") +
       '" data-action="day-select" data-day="' + day + '" role="option" aria-selected="' +
       (day === ui.selectedDay) + '" aria-label="' +
-      date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + '">' +
-      "<span>" + date.toLocaleDateString("en-GB", { weekday: "short" }) + " " + date.getDate() + "</span>" +
-      ring(dayCompletion(day), 52, "#e9eefb", dayCompletion(day) + "% of habits done") +
+      date.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" }) + '">' +
+      "<span>" + date.toLocaleDateString(locale(), { weekday: "short" }) + " " + date.getDate() + "</span>" +
+      ring(dayCompletion(day), 52, "#e9eefb", t("habitsDonePct", { value: dayCompletion(day) })) +
       '<span class="day-mood" aria-hidden="true">' + mood + "</span></button>"
     );
   }
   cells.push(
-    '<button type="button" class="day-cell" data-action="week-next" aria-label="Next week"><span aria-hidden="true">›</span></button>'
+    '<button type="button" class="day-cell" data-action="week-next" aria-label="' + esc(t("nextWeek")) + '"><span aria-hidden="true">›</span></button>'
   );
   document.getElementById("weekStrip").innerHTML = cells.join("");
 }
@@ -453,12 +834,12 @@ function renderHabits() {
   const date = parseDay(ui.selectedDay);
   const today = toDayKey(new Date());
   document.getElementById("habitDayTitle").textContent =
-    (ui.selectedDay === today ? "Today · " : "") +
-    date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+    (ui.selectedDay === today ? t("today") + " · " : "") +
+    date.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
   const doneCount = state.habits.filter((h) => habitDoneOn(h.id, ui.selectedDay)).length;
   document.getElementById("habitCount").textContent =
-    doneCount + " of " + state.habits.length;
-  document.getElementById("editHabitsBtn").textContent = ui.editHabits ? "Done" : "Edit habits";
+    t("ofCount", { done: doneCount, total: state.habits.length });
+  document.getElementById("editHabitsBtn").textContent = ui.editHabits ? t("done") : t("editHabits");
 
   const tiles = state.habits.map((habit) => {
     const done = habitDoneOn(habit.id, ui.selectedDay);
@@ -469,7 +850,7 @@ function renderHabits() {
       '<span class="habit-check" aria-hidden="true">' + (done ? "✓" : "") + "</span>" +
       (ui.editHabits
         ? '<span class="habit-delete" role="button" tabindex="0" data-action="habit-delete" data-id="' +
-          habit.id + '" aria-label="Delete ' + esc(habit.title) + '">×</span>'
+          habit.id + '" aria-label="' + esc(t("deleteItem", { title: habit.title })) + '">×</span>'
         : "") +
       '<span class="habit-icon" aria-hidden="true">' + esc(habit.icon || habitIcon(habit.title)) + "</span>" +
       '<span class="habit-title" dir="auto">' + esc(habit.title) + "</span>" +
@@ -478,7 +859,7 @@ function renderHabits() {
     );
   });
   tiles.push(
-    '<button type="button" class="habit-tile habit-tile--add" data-action="habit-add">+ Add habit</button>'
+    '<button type="button" class="habit-tile habit-tile--add" data-action="habit-add">' + esc(t("addHabit")) + '</button>'
   );
   document.getElementById("habitGrid").innerHTML = tiles.join("");
 }
@@ -488,9 +869,9 @@ function renderJournal() {
   document.getElementById("moodPicker").innerHTML = MOODS.map((mood, index) =>
     '<button type="button" class="mood-btn' + (index === ui.mood ? " is-selected" : "") +
     '" data-action="mood-select" data-mood="' + index + '" role="radio" aria-checked="' +
-    (index === ui.mood) + '" aria-label="' + mood.label + '">' + mood.face + "</button>"
+    (index === ui.mood) + '" aria-label="' + esc(moodLabel(index)) + '">' + mood.face + "</button>"
   ).join("");
-  document.getElementById("journalMoodLabel").textContent = MOODS[ui.mood].label;
+  document.getElementById("journalMoodLabel").textContent = moodLabel(ui.mood);
 
   const entries = state.journal.slice().sort((a, b) => b.createdAt - a.createdAt);
   document.getElementById("journalList").innerHTML = entries.length
@@ -498,13 +879,13 @@ function renderJournal() {
         '<article class="journal-entry">' +
         '<span class="mood" aria-hidden="true">' + MOODS[entry.mood].face + "</span>" +
         '<div class="body"><div class="when">' +
-        parseDay(entry.day).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) +
-        " · " + MOODS[entry.mood].label + "</div>" +
+        parseDay(entry.day).toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "short", year: "numeric" }) +
+        " · " + esc(moodLabel(entry.mood)) + "</div>" +
         '<div dir="auto">' + esc(entry.text) + "</div></div>" +
         '<button type="button" class="icon-btn" data-action="journal-delete" data-id="' + entry.id +
-        '" aria-label="Delete journal entry">🗑</button></article>'
+        '" aria-label="' + esc(t("deleteJournal")) + '">🗑</button></article>'
       ).join("")
-    : '<p class="muted">No entries yet. Pick a mood, write a line, save it.</p>';
+    : '<p class="muted">' + esc(t("noJournal")) + '</p>';
 }
 
 /* ---------- money ---------- */
@@ -513,12 +894,12 @@ function renderMoney() {
   const target = Number(state.settings.savingsTarget) || 0;
   const pct = target > 0 ? Math.min(100, (totals.savings / target) * 100) : 0;
   document.getElementById("savingsRing").innerHTML =
-    ring(pct, 104, "#51cf66", "Savings progress " + Math.round(pct) + "%");
+    ring(pct, 104, "#51cf66", t("savingsProgress", { value: Math.round(pct) }));
   document.getElementById("savingsLabelOut").textContent =
-    state.settings.savingsLabel || "Savings goal";
+    state.settings.savingsLabel || t("savingsGoal");
   document.getElementById("savingsSummary").textContent = target > 0
-    ? fmtNumber(totals.savings) + " of " + fmtNumber(target) + " saved"
-    : fmtNumber(totals.savings) + " saved — set a target below";
+    ? t("savedOf", { saved: fmtNumber(totals.savings), target: fmtNumber(target) })
+    : t("savedSetTarget", { saved: fmtNumber(totals.savings) });
 
   const form = document.getElementById("savingsForm");
   if (document.activeElement !== form.elements.label) {
@@ -529,9 +910,9 @@ function renderMoney() {
   }
 
   const cards = [
-    { value: fmtNumber(totals.income), label: "Income" },
-    { value: fmtNumber(totals.expense), label: "Expenses" },
-    { value: fmtNumber(totals.income - totals.expense - totals.savings), label: "Left over" },
+    { value: fmtNumber(totals.income), label: t("income") },
+    { value: fmtNumber(totals.expense), label: t("expenses") },
+    { value: fmtNumber(totals.income - totals.expense - totals.savings), label: t("leftOver") },
   ];
   document.getElementById("moneyTotals").innerHTML = cards.map((s) =>
     '<div class="stat-card"><div class="stat-value">' + esc(s.value) +
@@ -542,17 +923,17 @@ function renderMoney() {
   document.getElementById("moneyList").innerHTML = entries.length
     ? entries.map((entry) =>
         '<article class="money-entry">' +
-        '<span class="money-kind money-kind--' + entry.kind + '">' + entry.kind + "</span>" +
+        '<span class="money-kind money-kind--' + entry.kind + '">' + esc(t(entry.kind)) + "</span>" +
         '<div class="money-body" dir="auto">' + esc(entry.note || "—") +
         '<div class="muted">' +
-        new Date(entry.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) +
+        new Date(entry.createdAt).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" }) +
         "</div></div>" +
         '<span class="money-amount">' + (entry.kind === "income" ? "+" : "−") +
         fmtNumber(entry.amount) + "</span>" +
         '<button type="button" class="icon-btn" data-action="money-delete" data-id="' + entry.id +
-        '" aria-label="Delete money entry">🗑</button></article>'
+        '" aria-label="' + esc(t("deleteMoney")) + '">🗑</button></article>'
       ).join("")
-    : '<div class="empty-note">No money entries yet. Add your first one above.</div>';
+    : '<div class="empty-note">' + esc(t("noMoney")) + '</div>';
 }
 
 /* ---------- lists ---------- */
@@ -564,10 +945,10 @@ function renderLists() {
       '<div class="list-head">' +
       '<span class="list-dot" style="background:' + list.color + '" aria-hidden="true"></span>' +
       '<h2 dir="auto">' + esc(list.title) + "</h2>" +
-      '<span class="list-count" aria-label="' + open + ' open items">' + open + "</span>" +
+      '<span class="list-count" aria-label="' + esc(t("openItems", { count: open })) + '">' + open + "</span>" +
       (list.custom
         ? '<button type="button" class="icon-btn" data-action="list-delete" data-id="' + list.id +
-          '" aria-label="Delete list ' + esc(list.title) + '">🗑</button>'
+          '" aria-label="' + esc(t("deleteList", { title: list.title })) + '">🗑</button>'
         : "") +
       "</div>" +
       '<ul class="list-items">' +
@@ -575,27 +956,27 @@ function renderLists() {
         '<li class="' + (item.done ? "is-done" : "") + '">' +
         '<button type="button" class="list-check" data-action="list-toggle" data-list="' + list.id +
         '" data-id="' + item.id + '" aria-pressed="' + item.done +
-        '" aria-label="Mark ' + esc(item.text) + (item.done ? " not done" : " done") + '">' +
+        '" aria-label="' + esc(t(item.done ? "markNotDone" : "markDone", { title: item.text })) + '">' +
         '<span class="box" aria-hidden="true">' + (item.done ? "✓" : "") + "</span></button>" +
         '<span class="item-text" dir="auto">' + esc(item.text) + "</span>" +
         '<button type="button" class="icon-btn" data-action="list-item-delete" data-list="' + list.id +
-        '" data-id="' + item.id + '" aria-label="Delete ' + esc(item.text) + '">×</button>' +
+        '" data-id="' + item.id + '" aria-label="' + esc(t("deleteItem", { title: item.text })) + '">×</button>' +
         "</li>"
       ).join("") +
       "</ul>" +
       '<form class="list-add" data-list="' + list.id + '">' +
-      '<label class="sr-only" for="add-' + list.id + '">Add to ' + esc(list.title) + "</label>" +
-      '<input id="add-' + list.id + '" name="text" dir="auto" maxlength="140" placeholder="Add to ' + esc(list.title) + '">' +
-      '<button type="submit">Add</button></form>' +
+      '<label class="sr-only" for="add-' + list.id + '">' + esc(t("addTo", { title: list.title })) + "</label>" +
+      '<input id="add-' + list.id + '" name="text" dir="auto" maxlength="140" placeholder="' + esc(t("addTo", { title: list.title })) + '">' +
+      '<button type="submit">' + esc(t("add")) + '</button></form>' +
       "</article>"
     );
   });
   cards.push(
-    '<article class="new-list-card"><h2>New list</h2>' +
+    '<article class="new-list-card"><h2>' + esc(t("newList")) + '</h2>' +
     '<form class="list-add" id="newListForm">' +
-    '<label class="sr-only" for="newListTitle">New list name</label>' +
-    '<input id="newListTitle" name="title" dir="auto" maxlength="50" placeholder="List name">' +
-    '<button type="submit">Create</button></form></article>'
+    '<label class="sr-only" for="newListTitle">' + esc(t("newList")) + '</label>' +
+    '<input id="newListTitle" name="title" dir="auto" maxlength="50" placeholder="' + esc(t("listName")) + '">' +
+    '<button type="submit">' + esc(t("create")) + '</button></form></article>'
   );
   document.getElementById("listsGrid").innerHTML = cards.join("");
 }
@@ -658,7 +1039,7 @@ function handleAction(action, el, event) {
     }
     case "goal-delete": {
       const goal = state.goals.find((g) => g.id === id);
-      if (goal && !window.confirm('Delete goal "' + goal.title + '"?')) return;
+      if (goal && !window.confirm(t("deleteGoalConfirm", { title: goal.title }))) return;
       state.goals = state.goals.filter((g) => g.id !== id);
       break;
     }
@@ -693,7 +1074,7 @@ function handleAction(action, el, event) {
     case "habit-delete": {
       event.stopPropagation();
       const habit = state.habits.find((h) => h.id === id);
-      if (habit && !window.confirm('Delete habit "' + habit.title + '" and its check-ins?')) return;
+      if (habit && !window.confirm(t("deleteHabitConfirm", { title: habit.title }))) return;
       state.habits = state.habits.filter((h) => h.id !== id);
       state.habitLogs = state.habitLogs.filter((log) => log.habitId !== id);
       break;
@@ -727,7 +1108,7 @@ function handleAction(action, el, event) {
     }
     case "list-delete": {
       const list = state.lists.find((l) => l.id === id);
-      if (list && !window.confirm('Delete list "' + list.title + '"?')) return;
+      if (list && !window.confirm(t("deleteListConfirm", { title: list.title }))) return;
       state.lists = state.lists.filter((l) => l.id !== id);
       break;
     }
@@ -740,6 +1121,10 @@ function handleAction(action, el, event) {
 
 /* ---------- wiring ---------- */
 function init() {
+  applyLanguage();
+  document.querySelectorAll(".lang-toggle").forEach((btn) => {
+    btn.addEventListener("click", () => setLanguage(lang === "ar" ? "en" : "ar"));
+  });
   renderAll();
   save({ touch: false }); // persist the seed on first run (not a user edit)
   setupAccount();
@@ -848,7 +1233,7 @@ function init() {
   document.getElementById("savingsForm").addEventListener("submit", (event) => {
     event.preventDefault();
     const form = event.target;
-    state.settings.savingsLabel = form.elements.label.value.trim() || "Savings goal";
+    state.settings.savingsLabel = form.elements.label.value.trim() || t("savingsGoal");
     state.settings.savingsTarget = Math.max(0, Number(form.elements.target.value) || 0);
     save();
     renderAll();
@@ -963,7 +1348,6 @@ document.addEventListener("DOMContentLoaded", init);
 
 /* ================================================================
    v2: accounts + cloud sync (Firebase), reminders, focus timer.
-   Vibe coded with Muse AI — see README disclosure.
    ================================================================ */
 
 /* ---------- toast ---------- */
@@ -990,7 +1374,8 @@ function firebaseConfig() {
   const apiKey = String(cfg.apiKey || "").trim();
   const authDomain = String(cfg.authDomain || "").trim();
   const projectId = String(cfg.projectId || "").trim();
-  return { apiKey, authDomain, projectId, configured: Boolean(apiKey && projectId) };
+  const googleClientId = String(cfg.googleClientId || "").trim();
+  return { apiKey, authDomain, projectId, googleClientId, configured: Boolean(apiKey && projectId) };
 }
 
 let session = null; // { accessToken (Firebase idToken), refreshToken, expiresAt, user: { id, email } }
@@ -1037,18 +1422,8 @@ function sessionFromAuthResponse(data) {
    "WEAK_PASSWORD : Password should be at least 6 characters". */
 function friendlyAuthError(rawMessage) {
   const code = String(rawMessage || "").split(":")[0].trim().toUpperCase();
-  const messages = {
-    EMAIL_EXISTS: "This email already has an account. Try signing in instead.",
-    INVALID_LOGIN_CREDENTIALS: "Email or password is wrong. Check them and try again.",
-    EMAIL_NOT_FOUND: "No account with this email. Create an account first.",
-    INVALID_PASSWORD: "Email or password is wrong. Check them and try again.",
-    WEAK_PASSWORD: "Password is too weak — use at least 6 characters.",
-    INVALID_EMAIL: "That email address does not look right.",
-    TOO_MANY_ATTEMPTS_TRY_LATER: "Too many tries. Wait a little, then try again.",
-    OPERATION_NOT_ALLOWED: "Email/password sign-in is not enabled yet for this app.",
-    USER_DISABLED: "This account has been disabled.",
-  };
-  return messages[code] || "Something went wrong. Please try again.";
+  const key = "err_" + code;
+  return STRINGS.en[key] ? t(key) : t("somethingWrong");
 }
 
 async function authRequest(action, body) {
@@ -1242,12 +1617,10 @@ async function afterSignIn() {
   try {
     if (!(await ensureFreshSession())) throw new Error("Session expired");
     const result = await pullAndMerge();
-    showToast(result === "downloaded"
-      ? "Welcome back — your saved dashboard is loaded."
-      : "Signed in — your dashboard is saved to your account.");
+    showToast(result === "downloaded" ? t("welcomeBack") : t("signedInSaved"));
   } catch (err) {
     setSyncStatus("error");
-    showToast("Signed in, but sync hit a problem. Your data is safe on this device; tap Sync now to retry.");
+    showToast(t("syncProblemToast"));
   }
 }
 
@@ -1267,7 +1640,7 @@ async function restoreSession() {
       session = null;
       persistSession();
       setSyncStatus("guest");
-      showToast("Your sign-in expired. Please sign in again — your data is still on this device.");
+      showToast(t("sessionExpired"));
       return;
     }
     await pullAndMerge();
@@ -1281,19 +1654,51 @@ window.addEventListener("online", () => {
 });
 
 function syncStatusLabel() {
-  if (!session) return "Guest";
-  if (syncStatus === "syncing") return "Syncing…";
-  if (syncStatus === "synced") return "Synced ✓";
-  if (syncStatus === "queued") return "Offline — will sync";
-  if (syncStatus === "error") return "Sync problem";
-  return "Signed in";
+  if (!session) return t("guest");
+  if (syncStatus === "syncing") return t("syncing");
+  if (syncStatus === "synced") return t("synced");
+  if (syncStatus === "queued") return t("offline");
+  if (syncStatus === "error") return t("syncProblem");
+  return t("signedIn");
+}
+
+/* ---------- avatar + profile ---------- */
+const PERSON_SVG =
+  '<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" aria-hidden="true">' +
+  '<circle cx="12" cy="8" r="4" fill="currentColor"/>' +
+  '<path d="M4 20c1.2-3.4 4.2-5 8-5s6.8 1.6 8 5" fill="currentColor"/></svg>';
+
+function avatarInitial() {
+  const name = (state.profile && state.profile.name || "").trim();
+  if (name) return name.charAt(0).toUpperCase();
+  const email = session && session.user.email || "";
+  return email ? email.charAt(0).toUpperCase() : "";
+}
+
+/* Paint an avatar element: uploaded picture > initials > person icon. */
+function paintAvatar(el) {
+  if (!el) return;
+  const picture = state.profile && state.profile.avatar;
+  if (picture) {
+    el.innerHTML = "";
+    const img = document.createElement("img");
+    img.src = picture;
+    img.alt = "";
+    el.appendChild(img);
+    el.classList.add("has-picture");
+    return;
+  }
+  el.classList.remove("has-picture");
+  const initial = avatarInitial();
+  el.innerHTML = initial ? esc(initial) : PERSON_SVG;
 }
 
 function renderAccount() {
   const btn = document.getElementById("accountBtn");
   const pill = document.getElementById("syncStatus");
   if (!btn || !pill) return;
-  btn.textContent = session ? "👤 " + (session.user.email || "Account") : "👤 Guest";
+  paintAvatar(document.getElementById("accountAvatar"));
+  btn.setAttribute("aria-label", t("account"));
   pill.textContent = syncStatusLabel();
   pill.dataset.state = session ? syncStatus : "guest";
 
@@ -1307,29 +1712,238 @@ function renderAccount() {
   configNote.hidden = configured || Boolean(session);
   signedOut.hidden = Boolean(session);
   signedIn.hidden = !session;
+  const displayName = (state.profile && state.profile.name || "").trim();
   who.textContent = session
-    ? "Signed in as " + (session.user.email || "your account")
-    : "You are using Me 2027 as a guest.";
+    ? (displayName ? displayName + " · " : "") +
+      t("signedInAs", { email: session.user.email || t("account") })
+    : t("guestUsing");
   if (syncLine) {
-    syncLine.textContent = "Status: " + syncStatusLabel() +
-      ". Changes save automatically while you are signed in.";
+    syncLine.textContent = t("statusLine", { status: syncStatusLabel() });
   }
-  const form = document.getElementById("authForm");
-  if (form) {
+  document.querySelectorAll(".auth-form").forEach((form) => {
     form.querySelectorAll("input, button").forEach((el) => { el.disabled = !configured; });
+  });
+  const welcomeNote = document.querySelector(".welcome-config-note");
+  if (welcomeNote) welcomeNote.hidden = configured;
+  /* Profile editor mirrors saved state (without clobbering typing). */
+  paintAvatar(document.getElementById("profileAvatar"));
+  const nameInput = document.getElementById("profileNameInput");
+  if (nameInput && document.activeElement !== nameInput) {
+    nameInput.value = state.profile.name || "";
+  }
+  const removeBtn = document.getElementById("profileRemoveBtn");
+  if (removeBtn) removeBtn.hidden = !(state.profile && state.profile.avatar);
+  const uploadLabel = document.getElementById("profileUploadLabel");
+  if (uploadLabel) {
+    uploadLabel.textContent = state.profile && state.profile.avatar
+      ? t("changePhoto") : t("uploadPhoto");
   }
 }
 
 function setAccountMsg(message, isError) {
-  const el = document.getElementById("accountMsg");
+  document.querySelectorAll("#accountMsg, .welcome-msg").forEach((el) => {
+    el.textContent = message || "";
+    el.classList.toggle("is-error", Boolean(isError));
+  });
+}
+
+function setProfileMsg(message, isError) {
+  const el = document.getElementById("profileMsg");
   if (!el) return;
   el.textContent = message || "";
   el.classList.toggle("is-error", Boolean(isError));
 }
 
+/* Profile picture: shrink client-side to <=256px JPEG so the data URL
+   stays small enough (~<=50KB) to live inside the synced dashboard
+   document (Firestore documents cap at 1MB). Nothing is uploaded to
+   any storage service; the picture rides inside dashboard state. */
+const PROFILE_MAX_BYTES = 50 * 1024;
+const PROFILE_MAX_DIM = 256;
+
+function dataUrlBytes(dataUrl) {
+  const base64 = String(dataUrl).split(",")[1] || "";
+  return Math.floor(base64.length * 3 / 4);
+}
+
+/* Draw the image into a canvas at decreasing sizes/qualities until the
+   JPEG fits the budget. Returns a data URL or null when still too big.
+   Canvas/image creation are injectable for testing. */
+function compressImageToDataUrl(img, makeCanvas) {
+  const create = makeCanvas || (() => document.createElement("canvas"));
+  let dim = PROFILE_MAX_DIM;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const scale = Math.min(1, dim / Math.max(img.width, img.height));
+    const canvas = create();
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    for (const quality of [0.8, 0.65, 0.5]) {
+      const url = canvas.toDataURL("image/jpeg", quality);
+      if (dataUrlBytes(url) <= PROFILE_MAX_BYTES) return url;
+    }
+    dim = Math.round(dim * 0.7);
+  }
+  return null;
+}
+
+function processProfileFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !String(file.type || "").startsWith("image/")) {
+      reject(new Error(t("photoInvalid")));
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      reject(new Error(t("photoTooLarge")));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error(t("photoInvalid")));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error(t("photoInvalid")));
+      img.onload = () => {
+        const url = compressImageToDataUrl(img);
+        if (!url) reject(new Error(t("photoTooLarge")));
+        else resolve(url);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ---------- Sign in with Google (GIS + Firebase signInWithIdp) ---------- */
+function isNativeApp() {
+  const cap = window.Capacitor;
+  return Boolean(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
+}
+
+let gisPromise = null;
+function loadGoogleIdentity() {
+  if (window.google && window.google.accounts && window.google.accounts.id) {
+    return Promise.resolve(window.google);
+  }
+  if (gisPromise) return gisPromise;
+  gisPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.defer = true;
+    script.onload = () => {
+      if (window.google && window.google.accounts) resolve(window.google);
+      else reject(new Error("GIS unavailable"));
+    };
+    script.onerror = () => { gisPromise = null; reject(new Error("GIS load failed")); };
+    document.head.appendChild(script);
+  });
+  return gisPromise;
+}
+
+/* Pure request body for accounts:signInWithIdp (kept testable). */
+function buildGoogleSignInBody(idToken, requestUri) {
+  return {
+    postBody: "id_token=" + encodeURIComponent(idToken) + "&providerId=google.com",
+    requestUri,
+    returnIdpCredential: true,
+  };
+}
+
+async function onGoogleCredential(response) {
+  const credential = response && response.credential;
+  if (!credential) {
+    setAccountMsg(t("err_INVALID_IDP_RESPONSE"), true);
+    return;
+  }
+  setAccountMsg(t("signingIn"));
+  try {
+    const data = await authRequest("signInWithIdp", buildGoogleSignInBody(
+      credential, window.location.origin + window.location.pathname
+    ));
+    const next = sessionFromAuthResponse(data);
+    if (!next) {
+      setAccountMsg(t("somethingWrong"), true);
+      return;
+    }
+    session = next;
+    /* Google name/photo become the profile default only when the user
+       has not set their own; never overwrite a user-set picture/name. */
+    let profileChanged = false;
+    if (!state.profile.name && data.displayName) {
+      state.profile.name = String(data.displayName).slice(0, 60);
+      profileChanged = true;
+    }
+    if (!state.profile.avatar && data.photoUrl) {
+      state.profile.avatar = String(data.photoUrl);
+      profileChanged = true;
+    }
+    if (profileChanged) save();
+    setAccountMsg("");
+    closeAccountSurfaces();
+    await afterSignIn();
+  } catch (err) {
+    setAccountMsg(err.message || t("somethingWrong"), true);
+  }
+}
+
+function renderGoogleButtons() {
+  const slots = document.querySelectorAll(".google-slot");
+  const notes = document.querySelectorAll(".google-note");
+  if (!slots.length) return;
+  const clientId = firebaseConfig().googleClientId;
+  const showNote = (key) => {
+    slots.forEach((slot) => { slot.innerHTML = ""; slot.hidden = true; });
+    notes.forEach((note) => { note.textContent = t(key); note.hidden = false; });
+  };
+  if (!clientId) { showNote("googleNoteEmpty"); return; }
+  if (isNativeApp()) { showNote("googleNoteNative"); return; }
+  notes.forEach((note) => { note.hidden = true; });
+  slots.forEach((slot) => { slot.hidden = false; });
+  loadGoogleIdentity().then((google) => {
+    google.accounts.id.initialize({
+      client_id: clientId,
+      callback: onGoogleCredential,
+    });
+    slots.forEach((slot) => {
+      slot.innerHTML = "";
+      google.accounts.id.renderButton(slot, {
+        theme: "outline",
+        size: "large",
+        shape: "pill",
+        text: "continue_with",
+        locale: lang === "ar" ? "ar" : "en",
+        width: Math.min(360, Math.max(240, slot.clientWidth || 320)),
+      });
+    });
+  }).catch(() => showNote("googleNoteFail"));
+}
+
+/* ---------- welcome gate + account modal ---------- */
+function guestChosen() {
+  try { return localStorage.getItem(GUEST_KEY) === "1"; } catch (err) { return false; }
+}
+function rememberGuestChoice() {
+  try { localStorage.setItem(GUEST_KEY, "1"); } catch (err) { /* ignore */ }
+}
+function shouldShowWelcome() {
+  return !loadSession() && !guestChosen();
+}
+function hideWelcome() {
+  const gate = document.getElementById("welcomeGate");
+  if (gate) gate.hidden = true;
+}
+function closeAccountSurfaces() {
+  const modal = document.getElementById("accountModal");
+  if (modal) modal.hidden = true;
+  hideWelcome();
+  setAccountMsg("");
+}
+
 function setupAccount() {
   const modal = document.getElementById("accountModal");
-  const open = () => { modal.hidden = false; renderAccount(); };
+  const gate = document.getElementById("welcomeGate");
+  const open = () => { modal.hidden = false; renderAccount(); renderGoogleButtons(); };
   const close = () => { modal.hidden = true; setAccountMsg(""); };
   document.getElementById("accountBtn").addEventListener("click", open);
   document.getElementById("accountClose").addEventListener("click", close);
@@ -1339,95 +1953,150 @@ function setupAccount() {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !modal.hidden) close();
   });
-  document.getElementById("guestBtn").addEventListener("click", () => {
-    close();
-    showToast("Continuing as guest — data stays on this device.");
-  });
 
+  const chooseGuest = () => {
+    rememberGuestChoice();
+    closeAccountSurfaces();
+    showToast(t("continuingGuest"));
+  };
+  document.getElementById("guestBtn").addEventListener("click", chooseGuest);
+  const welcomeGuest = document.querySelector(".welcome-guest-btn");
+  if (welcomeGuest) welcomeGuest.addEventListener("click", chooseGuest);
+
+  if (gate && shouldShowWelcome()) gate.hidden = false;
+  renderGoogleButtons();
+
+  /* Sign in / create account mode, shared by welcome + modal. */
   document.querySelectorAll("[data-authmode]").forEach((btn) => {
     btn.addEventListener("click", () => {
       ui.authMode = btn.dataset.authmode;
       document.querySelectorAll("[data-authmode]").forEach((b) =>
-        b.classList.toggle("is-active", b === btn));
-      document.getElementById("authSubmitBtn").textContent =
-        ui.authMode === "signup" ? "Create account" : "Sign in";
-      document.querySelector('#authForm [name="password"]').autocomplete =
-        ui.authMode === "signup" ? "new-password" : "current-password";
+        b.classList.toggle("is-active", b.dataset.authmode === ui.authMode));
+      document.querySelectorAll(".auth-submit").forEach((submit) => {
+        submit.textContent = ui.authMode === "signup" ? t("createAccount") : t("signIn");
+      });
+      document.querySelectorAll('.auth-form [name="password"]').forEach((input) => {
+        input.autocomplete = ui.authMode === "signup" ? "new-password" : "current-password";
+      });
       setAccountMsg("");
     });
   });
 
-  document.getElementById("authForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!firebaseConfig().configured) {
-      setAccountMsg("Cloud sync is not configured yet on this copy of the app.", true);
-      return;
-    }
-    const form = event.target;
-    const email = form.elements.email.value.trim();
-    const password = form.elements.password.value;
-    const submitBtn = document.getElementById("authSubmitBtn");
-    submitBtn.disabled = true;
-    setAccountMsg(ui.authMode === "signup" ? "Creating your account…" : "Signing in…");
-    try {
-      const data = ui.authMode === "signup"
-        ? await authRequest("signUp", { email, password })
-        : await authRequest("signInWithPassword", { email, password });
-      form.elements.password.value = "";
-      const next = sessionFromAuthResponse(data);
-      if (!next) {
-        setAccountMsg("Something went wrong. Please try again.", true);
+  document.querySelectorAll(".auth-form").forEach((form) => {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!firebaseConfig().configured) {
+        setAccountMsg(t("configNot"), true);
         return;
       }
-      session = next;
-      setAccountMsg("");
-      close();
-      await afterSignIn();
-    } catch (err) {
-      setAccountMsg(err.message || "Something went wrong. Please try again.", true);
-    } finally {
-      submitBtn.disabled = false;
-    }
+      const email = form.elements.email.value.trim();
+      const password = form.elements.password.value;
+      const submitBtn = form.querySelector(".auth-submit");
+      submitBtn.disabled = true;
+      setAccountMsg(ui.authMode === "signup" ? t("creatingAccount") : t("signingIn"));
+      try {
+        const data = ui.authMode === "signup"
+          ? await authRequest("signUp", { email, password })
+          : await authRequest("signInWithPassword", { email, password });
+        form.elements.password.value = "";
+        const next = sessionFromAuthResponse(data);
+        if (!next) {
+          setAccountMsg(t("somethingWrong"), true);
+          return;
+        }
+        session = next;
+        setAccountMsg("");
+        closeAccountSurfaces();
+        await afterSignIn();
+      } catch (err) {
+        setAccountMsg(err.message || t("somethingWrong"), true);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  });
+
+  document.querySelectorAll(".forgot-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!firebaseConfig().configured) {
+        setAccountMsg(t("configNot"), true);
+        return;
+      }
+      const form = btn.closest("form");
+      const email = form.elements.email.value.trim();
+      if (!email) {
+        setAccountMsg(t("resetTypeEmail"), true);
+        return;
+      }
+      try {
+        await authRequest("sendOobCode", { requestType: "PASSWORD_RESET", email });
+        setAccountMsg(t("resetSent"));
+      } catch (err) {
+        setAccountMsg(err.message || t("resetFail"), true);
+      }
+    });
   });
 
   document.getElementById("syncNowBtn").addEventListener("click", async () => {
     try {
       if (!(await ensureFreshSession())) throw new Error("Session expired");
       await pullAndMerge();
-      showToast("Synced ✓");
+      showToast(t("syncedToast"));
     } catch (err) {
       setSyncStatus("error");
-      showToast("Sync problem — check your connection and try again.");
-    }
-  });
-
-  document.getElementById("forgotPasswordBtn").addEventListener("click", async () => {
-    if (!firebaseConfig().configured) {
-      setAccountMsg("Cloud sync is not configured yet on this copy of the app.", true);
-      return;
-    }
-    const email = document.querySelector('#authForm [name="email"]').value.trim();
-    if (!email) {
-      setAccountMsg("Type your email above first, then tap Forgot password.", true);
-      return;
-    }
-    try {
-      await authRequest("sendOobCode", { requestType: "PASSWORD_RESET", email });
-      setAccountMsg("Password reset email sent. Check your inbox, then sign in with the new password.");
-    } catch (err) {
-      setAccountMsg(err.message || "Could not send the reset email. Please try again.", true);
+      showToast(t("syncRetry"));
     }
   });
 
   document.getElementById("signOutBtn").addEventListener("click", () => {
-    /* Firebase sign-out is local: drop the stored session/tokens. */
+    /* Firebase sign-out is local: drop the stored session/tokens.
+       Remember the guest choice so the welcome gate does not nag. */
     session = null;
     persistSession();
+    rememberGuestChoice();
     setSyncStatus("guest");
     renderAccount();
     close();
-    showToast("Signed out. Your data stays on this device as a guest, and online in your account.");
+    showToast(t("signedOutToast"));
   });
+
+  /* Profile picture + display name (guest local, signed-in syncs). */
+  const photoInput = document.getElementById("profilePhotoInput");
+  if (photoInput) {
+    photoInput.addEventListener("change", async () => {
+      const file = photoInput.files && photoInput.files[0];
+      photoInput.value = "";
+      if (!file) return;
+      try {
+        const dataUrl = await processProfileFile(file);
+        state.profile.avatar = dataUrl;
+        save();
+        renderAccount();
+        setProfileMsg(t("photoSaved"));
+      } catch (err) {
+        setProfileMsg(err.message || t("photoInvalid"), true);
+      }
+    });
+  }
+  const removeBtn = document.getElementById("profileRemoveBtn");
+  if (removeBtn) {
+    removeBtn.addEventListener("click", () => {
+      state.profile.avatar = "";
+      save();
+      renderAccount();
+      setProfileMsg(t("photoSaved"));
+    });
+  }
+  const saveProfileBtn = document.getElementById("profileSaveBtn");
+  if (saveProfileBtn) {
+    saveProfileBtn.addEventListener("click", () => {
+      const nameInput = document.getElementById("profileNameInput");
+      state.profile.name = nameInput.value.trim().slice(0, 60);
+      save();
+      renderAccount();
+      setProfileMsg(t("photoSaved"));
+    });
+  }
 }
 
 /* ---------- reminders + notifications ---------- */
@@ -1440,10 +2109,11 @@ function isReminderDue(reminder, now) {
 }
 
 function leadLabel(minutes) {
-  if (!minutes) return "at the time";
-  if (minutes === 1440) return "1 day before";
-  if (minutes % 60 === 0) return (minutes / 60) + (minutes === 60 ? " hour before" : " hours before");
-  return minutes + " min before";
+  if (!minutes) return t("leadAt");
+  if (minutes === 1440) return t("leadDay");
+  if (minutes === 60) return t("leadHour");
+  if (minutes % 60 === 0) return t("leadHours", { count: minutes / 60 });
+  return t("leadMin", { count: minutes });
 }
 
 function relativeLabel(timestamp, now) {
@@ -1455,12 +2125,12 @@ function relativeLabel(timestamp, now) {
   else if (mins < 60) text = mins + " min";
   else if (mins < 1440) text = Math.round(mins / 60) + " h";
   else text = Math.round(mins / 1440) + " d";
-  if (text === "now") return "due now";
-  return diff > 0 ? "in " + text : text + " ago";
+  if (text === "now") return t("dueNow");
+  return diff > 0 ? t("inTime", { text }) : t("timeAgo", { text });
 }
 
 function fmtDateTime(timestamp) {
-  return new Date(timestamp).toLocaleString("en-GB", {
+  return new Date(timestamp).toLocaleString(locale(), {
     weekday: "short", day: "numeric", month: "short",
     hour: "numeric", minute: "2-digit",
   });
@@ -1503,7 +2173,7 @@ async function rescheduleNativeReminders() {
         notifications: upcoming.map((r) => ({
           id: nativeReminderId(r.id),
           title: "⏰ " + r.title,
-          body: r.note || ("Due " + fmtDateTime(r.dueAt)),
+          body: r.note || t("duePrefix", { when: fmtDateTime(r.dueAt) }),
           schedule: { at: new Date(reminderNotifyAt(r)) },
         })),
       });
@@ -1537,7 +2207,7 @@ function checkDueReminders() {
       changed = true;
       fireNotification(
         "⏰ " + reminder.title,
-        (reminder.note ? reminder.note + " · " : "") + "Due " + fmtDateTime(reminder.dueAt),
+        (reminder.note ? reminder.note + " · " : "") + t("duePrefix", { when: fmtDateTime(reminder.dueAt) }),
         "reminder-" + reminder.id
       );
     }
@@ -1565,24 +2235,24 @@ function renderNotifyStatus() {
   const btn = document.getElementById("notifyPermBtn");
   if (!status || !btn) return;
   if (nativeNotifications()) {
-    status.textContent = "Android app: reminders are scheduled on your phone and fire even when the app is closed.";
-    btn.textContent = "Allow notifications";
+    status.textContent = t("notifyNative");
+    btn.textContent = t("allowNotifications");
     btn.hidden = false;
     return;
   }
   if (!("Notification" in window)) {
-    status.textContent = "This browser does not support notifications. Reminders will still show inside the app.";
+    status.textContent = t("notifyUnsupported");
     btn.hidden = true;
     return;
   }
   if (Notification.permission === "granted") {
-    status.textContent = "Notifications are on ✓ — you will be reminded before things are due.";
+    status.textContent = t("notifyGranted");
     btn.hidden = true;
   } else if (Notification.permission === "denied") {
-    status.textContent = "Notifications are blocked in your browser settings. Allow them there, or reminders will only show inside the app.";
+    status.textContent = t("notifyBlocked");
     btn.hidden = true;
   } else {
-    status.textContent = "Allow notifications so Me 2027 can remind you before something is due.";
+    status.textContent = t("notifyDefault");
     btn.hidden = false;
   }
 }
@@ -1593,8 +2263,8 @@ function reminderCard(reminder, now) {
     '<article class="reminder-card' + (reminder.done ? " is-done" : "") +
     (overdue ? " is-overdue" : "") + '">' +
     '<button type="button" class="list-check" data-action="reminder-toggle" data-id="' + reminder.id +
-    '" aria-pressed="' + reminder.done + '" aria-label="Mark ' + esc(reminder.title) +
-    (reminder.done ? " not done" : " done") + '">' +
+    '" aria-pressed="' + reminder.done + '" aria-label="' +
+    esc(t(reminder.done ? "markNotDone" : "markDone", { title: reminder.title })) + '">' +
     '<span class="box" aria-hidden="true">' + (reminder.done ? "✓" : "") + "</span></button>" +
     '<div class="reminder-body">' +
     '<div class="reminder-title" dir="auto">' + esc(reminder.title) + "</div>" +
@@ -1605,9 +2275,9 @@ function reminderCard(reminder, now) {
     "</div>" +
     '<div class="goal-actions">' +
     '<button type="button" class="icon-btn" data-action="reminder-edit" data-id="' + reminder.id +
-    '" aria-label="Edit ' + esc(reminder.title) + '">✎</button>' +
+    '" aria-label="' + esc(t("editItem", { title: reminder.title })) + '">✎</button>' +
     '<button type="button" class="icon-btn" data-action="reminder-delete" data-id="' + reminder.id +
-    '" aria-label="Delete ' + esc(reminder.title) + '">🗑</button>' +
+    '" aria-label="' + esc(t("deleteItem", { title: reminder.title })) + '">🗑</button>' +
     "</div></article>"
   );
 }
@@ -1624,13 +2294,13 @@ function renderReminders() {
     .filter((r) => r.done || r.dueAt < now - 60000)
     .sort((a, b) => b.dueAt - a.dueAt);
   document.getElementById("reminderCount").textContent =
-    upcoming.length ? upcoming.length + " coming up" : "";
+    upcoming.length ? t("comingUp", { count: upcoming.length }) : "";
   upcomingEl.innerHTML = upcoming.length
     ? upcoming.map((r) => reminderCard(r, now)).join("")
-    : '<div class="empty-note">Nothing coming up. Add a reminder above and Me 2027 will nudge you before it is due.</div>';
+    : '<div class="empty-note">' + esc(t("noUpcoming")) + '</div>';
   document.getElementById("reminderPast").innerHTML = past.length
     ? past.map((r) => reminderCard(r, now)).join("")
-    : '<div class="empty-note">No past reminders yet.</div>';
+    : '<div class="empty-note">' + esc(t("noPast")) + '</div>';
 }
 
 function toLocalInputValue(timestamp) {
@@ -1653,8 +2323,8 @@ function setupReminders() {
     form.reset();
     leadSelect.value = "15";
     customWrap.hidden = true;
-    document.getElementById("reminderFormTitle").textContent = "Add a reminder";
-    document.getElementById("reminderSubmitBtn").textContent = "Save reminder";
+    document.getElementById("reminderFormTitle").textContent = t("addReminder");
+    document.getElementById("reminderSubmitBtn").textContent = t("saveReminder");
     document.getElementById("reminderCancelBtn").hidden = true;
   };
   document.getElementById("reminderCancelBtn").addEventListener("click", resetForm);
@@ -1691,7 +2361,7 @@ function setupReminders() {
     renderReminders();
     rescheduleNativeReminders();
     checkDueReminders();
-    showToast("Reminder saved 🔔");
+    showToast(t("reminderSaved"));
   });
 
   document.getElementById("notifyPermBtn").addEventListener("click", async () => {
@@ -1700,15 +2370,13 @@ function setupReminders() {
       if (plugin && plugin.requestPermissions) {
         await plugin.requestPermissions();
         rescheduleNativeReminders();
-        showToast("Notifications allowed ✓");
+        showToast(t("notifAllowed"));
       } else if ("Notification" in window) {
         const result = await Notification.requestPermission();
-        showToast(result === "granted"
-          ? "Notifications are on ✓"
-          : "Notifications not allowed — reminders will show inside the app.");
+        showToast(result === "granted" ? t("notifOn") : t("notifNotAllowed"));
       }
     } catch (err) {
-      showToast("Could not enable notifications here — reminders will show inside the app.");
+      showToast(t("notifFail"));
     }
     renderNotifyStatus();
   });
@@ -1725,7 +2393,7 @@ function setupReminders() {
       reminder.done = !reminder.done;
       if (reminder.done) reminder.notifiedAt = reminder.notifiedAt || Date.now();
     } else if (action === "reminder-delete") {
-      if (!window.confirm('Delete reminder "' + reminder.title + '"?')) return;
+      if (!window.confirm(t("deleteReminderConfirm", { title: reminder.title }))) return;
       state.reminders = state.reminders.filter((r) => r.id !== reminder.id);
     } else if (action === "reminder-edit") {
       ui.editingReminderId = reminder.id;
@@ -1741,8 +2409,8 @@ function setupReminders() {
         form.elements.leadCustom.value = reminder.leadMinutes;
         customWrap.hidden = false;
       }
-      document.getElementById("reminderFormTitle").textContent = "Edit reminder";
-      document.getElementById("reminderSubmitBtn").textContent = "Save changes";
+      document.getElementById("reminderFormTitle").textContent = t("editReminder");
+      document.getElementById("reminderSubmitBtn").textContent = t("saveChanges");
       document.getElementById("reminderCancelBtn").hidden = false;
       form.scrollIntoView({ behavior: "smooth", block: "start" });
       form.elements.title.focus();
@@ -1830,7 +2498,7 @@ function logFocusSession(label, minutes, kind) {
   if (rounded <= 0) return;
   state.focusSessions.push({
     id: uid(),
-    label: label || "Focus",
+    label: label || t("focusDefault"),
     minutes: rounded,
     endedAt: Date.now(),
     day: toDayKey(new Date()),
@@ -1847,13 +2515,13 @@ function renderTimer() {
   timeEl.textContent = fmtClock(remaining);
   const pct = timer.durationMs > 0 ? (remaining / timer.durationMs) * 100 : 0;
   document.getElementById("timerRing").innerHTML =
-    ring(pct, 104, "#ffd43b", Math.round(pct) + "% of focus time left");
+    ring(pct, 104, "#ffd43b", t("focusLeftPct", { value: Math.round(pct) }));
   document.getElementById("timerState").textContent = timer.running
-    ? "Focusing" + (timer.label ? " · " + timer.label : "") + "…"
-    : (remaining < timer.durationMs && remaining > 0 ? "Paused" : "Ready");
+    ? t("focusing") + (timer.label ? " · " + timer.label : "") + "…"
+    : (remaining < timer.durationMs && remaining > 0 ? t("paused") : t("ready"));
   document.getElementById("timerStartBtn").hidden = timer.running;
   document.getElementById("timerStartBtn").textContent =
-    remaining < timer.durationMs && remaining > 0 ? "Resume" : "Start";
+    remaining < timer.durationMs && remaining > 0 ? t("resume") : t("start");
   document.getElementById("timerPauseBtn").hidden = !timer.running;
   const labelInput = document.getElementById("focusLabel");
   if (document.activeElement !== labelInput && labelInput.value !== timer.label) {
@@ -1873,9 +2541,9 @@ function finishTimer() {
   stopTimerInterval();
   persistFocusTimer();
   beep();
-  const label = timer.label || "Focus";
-  fireNotification("⏱️ Time's up: " + label,
-    "You focused for " + Math.round(timer.durationMs / 60000) + " minutes. Nice work!",
+  const label = timer.label || t("focusDefault");
+  fireNotification(t("timesUp", { label }),
+    t("focusedFor", { minutes: Math.round(timer.durationMs / 60000) }),
     "focus-timer");
   logFocusSession(label, timer.durationMs / 60000, "timer");
   renderTimer();
@@ -1944,12 +2612,12 @@ function renderStopwatch() {
   el.textContent = fmtClock(stopwatchElapsed(Date.now()), true);
   document.getElementById("swStartBtn").hidden = stopwatch.running;
   document.getElementById("swStartBtn").textContent =
-    stopwatch.elapsedBeforeMs > 0 ? "Resume" : "Start";
+    stopwatch.elapsedBeforeMs > 0 ? t("resume") : t("start");
   document.getElementById("swPauseBtn").hidden = !stopwatch.running;
   document.getElementById("swLapBtn").hidden = !stopwatch.running;
   document.getElementById("swLaps").innerHTML = stopwatch.laps.map((lap, index) => {
     const previous = index > 0 ? stopwatch.laps[index - 1] : 0;
-    return "<li>Lap " + (index + 1) + " — " + fmtClock(lap, true) +
+    return "<li>" + esc(t("lapLabel", { count: index + 1 })) + " — " + fmtClock(lap, true) +
       ' <span class="muted">(+' + fmtClock(lap - previous, true) + ")</span></li>";
   }).join("");
 }
@@ -1966,9 +2634,9 @@ function renderFocus() {
   const totalMinutes = state.focusSessions
     .reduce((sum, s) => sum + (Number(s.minutes) || 0), 0);
   const cards = [
-    { value: fmtNumber(Math.round(todayMinutes * 10) / 10) + " min", label: "Focused today" },
-    { value: fmtNumber(Math.round(totalMinutes * 10) / 10) + " min", label: "Focused in total" },
-    { value: String(state.focusSessions.length), label: "Sessions done" },
+    { value: fmtNumber(Math.round(todayMinutes * 10) / 10) + " " + t("minUnit"), label: t("focusedToday") },
+    { value: fmtNumber(Math.round(totalMinutes * 10) / 10) + " " + t("minUnit"), label: t("focusedTotal") },
+    { value: String(state.focusSessions.length), label: t("sessionsDone") },
   ];
   summary.innerHTML = cards.map((s) =>
     '<div class="stat-card"><div class="stat-value">' + esc(s.value) +
@@ -1979,11 +2647,11 @@ function renderFocus() {
     ? sessions.slice(0, 20).map((s) =>
         '<article class="reminder-card"><div class="reminder-body">' +
         '<div class="reminder-title" dir="auto">' + esc(s.label) + "</div>" +
-        '<div class="reminder-meta">' + esc(fmtNumber(s.minutes)) + " min · " +
-        esc(fmtDateTime(s.endedAt)) + " · " + esc(s.kind || "timer") + "</div>" +
+        '<div class="reminder-meta">' + esc(fmtNumber(s.minutes)) + " " + esc(t("minUnit")) + " · " +
+        esc(fmtDateTime(s.endedAt)) + " · " + esc(t(s.kind === "stopwatch" ? "stopwatchKind" : "timerKind")) + "</div>" +
         "</div></article>"
       ).join("")
-    : '<div class="empty-note">No focus sessions yet. Set a timer, study, and it will be logged here.</div>';
+    : '<div class="empty-note">' + esc(t("noFocus")) + '</div>';
 }
 
 function restoreFocusTimer() {
@@ -2003,8 +2671,8 @@ function restoreFocusTimer() {
       } else {
         /* It finished while the app was closed: log it once, no beep. */
         timer.remainingMs = timer.durationMs;
-        logFocusSession(timer.label || "Focus", timer.durationMs / 60000, "timer");
-        showToast("⏱️ Your focus timer finished while you were away.");
+        logFocusSession(timer.label || t("focusDefault"), timer.durationMs / 60000, "timer");
+        showToast(t("timerAway"));
         persistFocusTimer();
       }
     } else {
@@ -2052,8 +2720,8 @@ function setupFocus() {
   document.getElementById("swResetBtn").addEventListener("click", () => {
     const elapsed = stopwatchElapsed(Date.now());
     if (elapsed >= 60000) {
-      logFocusSession(timer.label || "Stopwatch session", elapsed / 60000, "stopwatch");
-      showToast("Session saved to your focus history ✓");
+      logFocusSession(timer.label || t("stopwatchSession"), elapsed / 60000, "stopwatch");
+      showToast(t("sessionSaved"));
     }
     stopwatch.elapsedBeforeMs = 0;
     stopwatch.startedAt = null;

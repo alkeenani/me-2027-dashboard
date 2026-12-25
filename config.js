@@ -55,6 +55,12 @@ window.ME2027_CONFIG = {
   firebase: {
     apiKey: "AIzaSyDoXA1aP66PpHjcHdQH6fdKnrP188p2R4I",
     authDomain: "me-2027-dashboard.firebaseapp.com",
-    projectId: "me-2027-dashboard"
+    projectId: "me-2027-dashboard",
+    // Optional: "Sign in with Google" needs the OAuth Web client ID from
+    // Firebase console -> Authentication -> Sign-in method -> Google
+    // (enable the provider there first; the Web SDK configuration shows
+    // the client ID). It is a public identifier, safe to publish.
+    // Leave "" to hide the Google button; email + guest still work.
+    googleClientId: "840655053296-bbidiumjkm5bk7no74pebgh20lsu3buk.apps.googleusercontent.com"
   }
 };

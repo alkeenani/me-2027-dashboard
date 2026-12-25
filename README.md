@@ -24,7 +24,9 @@ A dark, mobile-first planning dashboard for 2027: goals with progress rings, dai
 - **Lists** — Books, Places, Films, Gifts, To buy, plus your own custom lists; add, check off, and delete items.
 - **Reminders** — write what you have to do, pick a date and time, and choose how early to be reminded (at the time, 5/15/30 minutes, 1 hour, 1 day, or a custom lead time). See the notification note below.
 - **Focus** — a countdown timer (5/15/25/45/60-minute presets or custom) with a label for what you're studying, a progress ring, a finish notification + beep, and a stopwatch with laps. Completed sessions are logged with today/total summaries.
-- **Guest or account** — skip sign-in and everything stays on your device, or create an account (email + password, multiple users supported) and your whole dashboard syncs online. Delete the app, reinstall, sign in — your data returns. See [Accounts + cloud sync](#optional-accounts--cloud-sync-firebase).
+- **Arabic / English** — switch the whole interface between Arabic (RTL) and English from the header or the welcome screen; your choice is remembered. Your own content is never translated.
+- **Guest or account** — a welcome screen on first run offers sign-in, account creation, **Sign in with Google** (browser version), or continuing as guest. Skip sign-in and everything stays on your device, or create an account (email + password or Google, multiple users supported) and your whole dashboard syncs online. Delete the app, reinstall, sign in — your data returns. See [Accounts + cloud sync](#optional-accounts--cloud-sync-firebase).
+- **Profile picture + display name** — upload a picture (shrunk on-device to a small image, no storage service) and set your name in the account screen; it shows in the header avatar and syncs with your account.
 - **Installable PWA + Android APK** — add it to your home screen from the browser, or download the APK from GitHub Releases. Works offline; syncs when you're back online.
 
 The app ships with generic demo content (e.g. "Read 24 books", "Run 10K") so you can see how it works — edit or delete anything and make it yours.
