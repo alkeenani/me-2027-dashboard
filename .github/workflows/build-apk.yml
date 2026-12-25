@@ -1,11 +1,21 @@
 name: Build Android APK
 
-# Builds a debug APK of the static PWA with Capacitor and attaches it to
-# a GitHub Release, so the app can be downloaded and installed directly
-# (no app store, no file-hosting service).
+# Builds the Android APK of the static PWA with Capacitor and attaches
+# it to a GitHub Release, so the app can be downloaded and installed
+# directly (no app store, no file-hosting service).
 #
 # - Push a version tag (e.g. v1.0.0)  -> Release tagged v1.0.0
 # - Run manually (workflow_dispatch) -> Release tagged apk-<run number>
+#
+# Signing: every build is signed with the SAME stable keystore, decoded
+# from GitHub Actions secrets (never committed):
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+#   ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+# The SHA-1/SHA-256 of that keystore must be registered in Firebase
+# (Project settings -> Your apps -> Android app -> SHA certificates)
+# or native Google sign-in will fail. The real google-services.json
+# (downloaded from Firebase for com.alkeenani.me2027) must replace the
+# placeholder at the repo root; CI copies it into android/app/.
 "on":
   workflow_dispatch:
   push:
@@ -17,8 +27,12 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build debug APK and publish Release
+    name: Build APK and publish Release
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -47,7 +61,108 @@ jobs:
       - name: Sync web assets and plugins into Android project
         run: npx cap sync android
 
-      - name: Build debug APK with Gradle
+      - name: Configure Firebase + native Google sign-in
+        run: |
+          set -euo pipefail
+          # Real google-services.json lives at the repo root (public
+          # identifiers); the Android build expects it in android/app/.
+          cp google-services.json android/app/google-services.json
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          # @capacitor-firebase/authentication: compile the Google provider.
+          variables = Path("android/variables.gradle")
+          text = variables.read_text()
+          if "rgcfaIncludeGoogle" in text:
+              text = re.sub(r"rgcfaIncludeGoogle\s*=\s*\w+",
+                            "rgcfaIncludeGoogle = true", text)
+          else:
+              text = text.replace("ext {",
+                                  "ext {\n    rgcfaIncludeGoogle = true", 1)
+          variables.write_text(text)
+
+          # google-services Gradle plugin: classpath in the root
+          # build.gradle (Capacitor's template usually has it already).
+          root_gradle = Path("android/build.gradle")
+          text = root_gradle.read_text()
+          if "com.google.gms:google-services" not in text:
+              text = text.replace(
+                  "dependencies {",
+                  "dependencies {\n        classpath 'com.google.gms:google-services:4.4.2'",
+                  1)
+              root_gradle.write_text(text)
+
+          # Apply the plugin in the app module. Capacitor's template
+          # already applies it when google-services.json exists; only
+          # add an explicit apply when that block is missing.
+          app_gradle = Path("android/app/build.gradle")
+          text = app_gradle.read_text()
+          if "com.google.gms.google-services" not in text:
+              text += "\napply plugin: 'com.google.gms.google-services'\n"
+              app_gradle.write_text(text)
+          print("Firebase Android config patched")
+          PY
+
+      - name: Decode stable signing keystore from secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_KEYSTORE_BASE64}" ] || [ -z "${ANDROID_KEYSTORE_PASSWORD}" ] \
+             || [ -z "${ANDROID_KEY_ALIAS}" ] || [ -z "${ANDROID_KEY_PASSWORD}" ]; then
+            echo "::error::Missing signing secrets. Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD in repo Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          echo "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${RUNNER_TEMP}/me2027-release.keystore"
+          echo "ANDROID_KEYSTORE_PATH=${RUNNER_TEMP}/me2027-release.keystore" >> "${GITHUB_ENV}"
+
+      - name: Configure stable signing for the debug build type
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          path = Path("android/app/build.gradle")
+          text = path.read_text()
+          if "me2027StableSigning" in text:
+              print("signing already configured")
+              raise SystemExit
+          signing = """
+              // me2027StableSigning: same keystore for every CI build, so
+              // updates install over the previous version and the Firebase
+              // SHA fingerprints stay valid for Google sign-in.
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+          """
+          assert "buildTypes {" in text, "buildTypes block not found"
+          text = text.replace("buildTypes {", signing + "    buildTypes {", 1)
+          # Point the debug build type at the stable key. Capacitor's
+          # template has an empty-ish debug block; insert into it, or
+          # create it inside buildTypes when missing.
+          debug = re.search(r"(buildTypes\s*\{[^}]*?debug\s*\{)", text, re.S)
+          if debug:
+              text = (text[:debug.end()] +
+                      "\n            signingConfig signingConfigs.release" +
+                      text[debug.end():])
+          else:
+              text = text.replace(
+                  "buildTypes {",
+                  "buildTypes {\n        debug {\n"
+                  "            signingConfig signingConfigs.release\n        }",
+                  1)
+          path.write_text(text)
+          print("stable signing configured")
+          PY
+
+      - name: Build APK with Gradle (stable-signed)
         working-directory: android
         run: ./gradlew assembleDebug
 
@@ -71,7 +186,7 @@ jobs:
           fail_on_unmatched_files: true
           files: Me2027-debug.apk
           body: |
-            ## Me 2027 — Android APK (debug build)
+            ## Me 2027 — Android APK
 
             Download **Me2027-debug.apk** below and install it on your Android phone.
 
@@ -86,6 +201,8 @@ jobs:
             3. If Android asks, allow your browser (or Files app) to **install unknown apps** / install from this source, then go back and tap **Install**.
             4. Open **Me 2027** from your app drawer.
 
-            ### Important: debug signing limit
+            ### Signing
 
-            This APK is signed with a temporary **debug key**, not a permanent release key. A future APK signed with a different key cannot update this install in place — Android will refuse the update and you may have to **uninstall the old app first, then install the new one**. Uninstalling deletes data stored only on the device, so **guest-mode data would be lost**. To keep your data across reinstalls, use an account (sign in) so it syncs to the cloud, instead of relying on guest mode.
+            Builds are now signed with a **stable key**, so future versions install **over** this one as a normal update — no uninstall needed, and your data stays.
+
+            One-time exception: if you installed an older debug-signed build (apk-1 / apk-2), Android cannot update it to this signature — uninstall the old app first, then install this one. Guest-mode data on the device would be lost in that one-time switch, so sign in with an account first if you want your data to come back after reinstalling.
