@@ -84,12 +84,28 @@ const STRINGS = {
     syncNow: "Sync now", signOut: "Sign out",
     signOutNote: "Signing out keeps a copy of your data on this device as a guest. Your online copy stays saved in your account.",
     madeBy: "Made by Mohamed Ebrahim.",
-    footerNote: "Guest data stays on this device. With an account, your dashboard syncs online so it comes back after reinstalling.",
     welcomeTitle: "Welcome to Me 2027",
-    welcomeSub: "Your year, planned: goals, habits, money, lists, reminders and focus.",
     or: "or",
     googleNoteEmpty: "Google sign-in is not set up yet on this copy. Email sign-in and guest mode work as usual.",
-    googleNoteNative: "Google sign-in works in the browser version. In this app, sign in with email — it works everywhere.",
+    googleNoteNative: "Google sign-in is not available in this build. Email sign-in and guest mode still work.",
+    signInWithGoogle: "Sign in with Google",
+    showPassword: "Show password", hidePassword: "Hide password",
+    settingsHelp: "Settings & help", closeHelp: "Close settings and help",
+    helpAccountTitle: "Account or guest",
+    helpNotifTitle: "Notifications",
+    helpNotifDenied: "Notifications are off for this app. To turn them on, open your phone or browser settings for Me 2027 and allow notifications there.",
+    helpLangTitle: "Language",
+    helpLangBody: "Switch the whole interface between Arabic and English with the language button at the top. Your choice is remembered; your own content is never translated.",
+    helpProfileTitle: "Profile picture",
+    helpInstallTitle: "Install the app",
+    helpInstallBody: "In the browser, tap Install app (or Add to Home Screen) to use Me 2027 like an app, offline, from your home screen.",
+    helpIphoneTitle: "On iPhone",
+    helpIphoneBody: "Open this site in Safari, tap Share, then Add to Home Screen. Notifications on iPhone work after adding it to the Home Screen (iOS 16.4 or newer).",
+    iosInstallHint: "On iPhone: tap Share, then Add to Home Screen to install Me 2027.",
+    helpRemindersTitle: "Reminders",
+    helpRemindersBody: "Add a reminder with a date and time, and choose how early to be reminded. It will nudge you before it is due.",
+    helpFocusTitle: "Focus timer",
+    helpFocusBody: "Pick a preset or your own minutes, add what you are studying, and start. Finished sessions are logged with today and total summaries; the stopwatch has laps.",
     googleNoteFail: "Google sign-in could not load (check your connection). Email sign-in and guest mode still work.",
     profile: "Profile", displayName: "Display name", displayNamePh: "Your name",
     uploadPhoto: "Upload a picture", changePhoto: "Change picture",
@@ -236,12 +252,28 @@ const STRINGS = {
     syncNow: "زامن دلوقتي", signOut: "تسجيل الخروج",
     signOutNote: "تسجيل الخروج بيخلي نسخة من بياناتك على الجهاز ده كضيف، ونسختك الأونلاين محفوظة في حسابك.",
     madeBy: "من صنع محمد إبراهيم",
-    footerNote: "بيانات الضيف على الجهاز ده بس. وبحساب، داشبوردك بتتزامن أونلاين وبترجع لك بعد إعادة التثبيت.",
     welcomeTitle: "أهلًا بيك في Me 2027",
-    welcomeSub: "سنتك متخططة: أهداف وعادات وفلوس وقوائم وتذكيرات وتركيز.",
     or: "أو",
     googleNoteEmpty: "تسجيل الدخول بجوجل لسه مش مفعّل في النسخة دي. تسجيل الدخول بالإيميل ووضع الضيف شغالين عادي.",
-    googleNoteNative: "تسجيل الدخول بجوجل شغال في نسخة المتصفح. في التطبيق ده سجّل بالإيميل — شغال في كل مكان.",
+    googleNoteNative: "تسجيل الدخول بجوجل مش متاح في النسخة دي. تسجيل الدخول بالإيميل ووضع الضيف شغالين عادي.",
+    signInWithGoogle: "تسجيل الدخول بجوجل",
+    showPassword: "إظهار كلمة السر", hidePassword: "إخفاء كلمة السر",
+    settingsHelp: "الإعدادات والتعليمات", closeHelp: "إغلاق الإعدادات والتعليمات",
+    helpAccountTitle: "حساب ولا ضيف",
+    helpNotifTitle: "الإشعارات",
+    helpNotifDenied: "الإشعارات مقفولة للتطبيق ده. عشان تشغّلها، افتح إعدادات موبايلك أو متصفحك لـ Me 2027 واسمح بالإشعارات من هناك.",
+    helpLangTitle: "اللغة",
+    helpLangBody: "بدّل واجهة التطبيق كلها بين العربي والإنجليزي من زرار اللغة اللي فوق. اختيارك بيتحفظ، والمحتوى بتاعك مش بيترجم أبدًا.",
+    helpProfileTitle: "صورة البروفايل",
+    helpInstallTitle: "تثبيت التطبيق",
+    helpInstallBody: "في المتصفح، دوس «ثبّت التطبيق» (أو ضيفه للشاشة الرئيسية) عشان تستخدم Me 2027 كتطبيق، من غير نت، من شاشتك الرئيسية.",
+    helpIphoneTitle: "على الآيفون",
+    helpIphoneBody: "افتح الموقع ده في سفاري، دوس مشاركة، وبعدين «إضافة إلى الشاشة الرئيسية». إشعارات الآيفون بتشتغل بعد ما تضيفه للشاشة الرئيسية (iOS 16.4 أو أحدث).",
+    iosInstallHint: "على الآيفون: دوس مشاركة، وبعدين «إضافة إلى الشاشة الرئيسية» عشان تثبّت Me 2027.",
+    helpRemindersTitle: "التذكيرات",
+    helpRemindersBody: "ضيف تذكير بتاريخ ووقت، واختار نفكّرك قبلها بإد إيه. هننبّهك قبل معاده.",
+    helpFocusTitle: "مؤقّت التركيز",
+    helpFocusBody: "اختار مدة جاهزة أو دقائق من عندك، اكتب بتذاكر إيه، وابدأ. الجلسات اللي تخلص بتتسجل بملخص النهارده والكل، وساعة الإيقاف فيها لفات.",
     googleNoteFail: "تسجيل الدخول بجوجل ما حمّلش (اتأكد من النت). تسجيل الدخول بالإيميل ووضع الضيف شغالين.",
     profile: "الملف الشخصي", displayName: "اسمك اللي يظهر", displayNamePh: "اسمك",
     uploadPhoto: "ارفع صورة", changePhoto: "غيّر الصورة",
@@ -392,6 +424,13 @@ function applyLanguage() {
     btn.textContent = lang === "ar" ? "EN" : "عربي";
     btn.setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل للعربي");
   });
+  document.querySelectorAll(".pw-toggle").forEach((btn) => {
+    const visible = btn.getAttribute("aria-pressed") === "true";
+    btn.setAttribute("aria-label", t(visible ? "hidePassword" : "showPassword"));
+  });
+  const hintText = document.getElementById("installHintText");
+  if (hintText && isIosSafari()) hintText.textContent = t("iosInstallHint");
+  if (typeof renderNotifyStatus === "function") renderNotifyStatus();
 }
 
 function setLanguage(next) {
@@ -1128,6 +1167,8 @@ function init() {
   renderAll();
   save({ touch: false }); // persist the seed on first run (not a user edit)
   setupAccount();
+  setupHelp();
+  setupPasswordToggles();
   setupReminders();
   setupFocus();
   startReminderLoop();
@@ -1294,12 +1335,41 @@ function init() {
 }
 
 /* ---------- PWA install ---------- */
+function isStandaloneDisplay() {
+  return Boolean(
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true
+  );
+}
+
+/* iOS Safari has no install prompt: it needs Share -> Add to Home
+   Screen instructions instead. Chrome/Firefox/Edge on iOS are not
+   Safari and cannot install PWAs the same way. */
+function isIosSafari(ua, maxTouchPoints) {
+  const agent = String(ua || window.navigator.userAgent || "");
+  const touch = typeof maxTouchPoints === "number"
+    ? maxTouchPoints : (window.navigator.maxTouchPoints || 0);
+  const iosDevice = /iPhone|iPad|iPod/i.test(agent) ||
+    (/Macintosh/i.test(agent) && touch > 1);
+  if (!iosDevice) return false;
+  return /Safari/i.test(agent) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(agent);
+}
+
+function shouldShowInstallUi(native, standalone) {
+  return !native && !standalone;
+}
+
 function setupInstall() {
   const installBtn = document.getElementById("installBtn");
   const hint = document.getElementById("installHint");
-  const standalone =
-    window.matchMedia("(display-mode: standalone)").matches ||
-    window.navigator.standalone === true;
+  if (!installBtn || !hint) return;
+  /* Never pitch installing inside the native app or an already
+     installed PWA — the user is already in the app. */
+  if (!shouldShowInstallUi(isNativeApp(), isStandaloneDisplay())) {
+    installBtn.hidden = true;
+    hint.hidden = true;
+    return;
+  }
   let deferredPrompt = null;
 
   window.addEventListener("beforeinstallprompt", (event) => {
@@ -1322,7 +1392,11 @@ function setupInstall() {
     hint.hidden = true;
   });
 
-  if (!standalone && !localStorage.getItem(HINT_KEY)) {
+  let hintDismissed = false;
+  try { hintDismissed = Boolean(localStorage.getItem(HINT_KEY)); } catch (err) { /* ignore */ }
+  if (!hintDismissed) {
+    const hintText = document.getElementById("installHintText");
+    if (hintText && isIosSafari()) hintText.textContent = t("iosInstallHint");
     hint.hidden = false;
   }
   document.getElementById("installHintClose").addEventListener("click", () => {
@@ -1814,7 +1888,7 @@ function processProfileFile(file) {
   });
 }
 
-/* ---------- Sign in with Google (GIS + Firebase signInWithIdp) ---------- */
+/* ---------- Sign in with Google (GIS on web, native plugin in APK) ---------- */
 function isNativeApp() {
   const cap = window.Capacitor;
   return Boolean(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
@@ -1850,16 +1924,14 @@ function buildGoogleSignInBody(idToken, requestUri) {
   };
 }
 
-async function onGoogleCredential(response) {
-  const credential = response && response.credential;
-  if (!credential) {
-    setAccountMsg(t("err_INVALID_IDP_RESPONSE"), true);
-    return;
-  }
+/* Shared exchange: a Google ID token (from GIS on web, or from the
+   native Capacitor plugin in the APK) becomes a Firebase session via
+   Identity Toolkit, then the exact same merge/sync flow as email. */
+async function exchangeGoogleIdToken(idToken, googleUser) {
   setAccountMsg(t("signingIn"));
   try {
     const data = await authRequest("signInWithIdp", buildGoogleSignInBody(
-      credential, window.location.origin + window.location.pathname
+      idToken, window.location.origin + window.location.pathname
     ));
     const next = sessionFromAuthResponse(data);
     if (!next) {
@@ -1869,21 +1941,75 @@ async function onGoogleCredential(response) {
     session = next;
     /* Google name/photo become the profile default only when the user
        has not set their own; never overwrite a user-set picture/name. */
+    const displayName = data.displayName || (googleUser && googleUser.displayName);
+    const photoUrl = data.photoUrl || (googleUser && googleUser.photoUrl);
     let profileChanged = false;
-    if (!state.profile.name && data.displayName) {
-      state.profile.name = String(data.displayName).slice(0, 60);
+    if (!state.profile.name && displayName) {
+      state.profile.name = String(displayName).slice(0, 60);
       profileChanged = true;
     }
-    if (!state.profile.avatar && data.photoUrl) {
-      state.profile.avatar = String(data.photoUrl);
+    if (!state.profile.avatar && photoUrl) {
+      state.profile.avatar = String(photoUrl);
       profileChanged = true;
     }
     if (profileChanged) save();
     setAccountMsg("");
     closeAccountSurfaces();
     await afterSignIn();
+    enterApp();
   } catch (err) {
     setAccountMsg(err.message || t("somethingWrong"), true);
+  }
+}
+
+async function onGoogleCredential(response) {
+  const credential = response && response.credential;
+  if (!credential) {
+    setAccountMsg(t("err_INVALID_IDP_RESPONSE"), true);
+    return;
+  }
+  await exchangeGoogleIdToken(credential, null);
+}
+
+/* Native Google sign-in inside the Android APK via
+   @capacitor-firebase/authentication (skipNativeAuth: the plugin only
+   runs the native Google account picker and returns an ID token; the
+   Firebase session itself is created by exchangeGoogleIdToken above,
+   exactly like the web flow). Accessed through the Capacitor bridge
+   because this static app has no bundler/imports. */
+function nativeGooglePlugin() {
+  if (!isNativeApp()) return null;
+  const cap = window.Capacitor;
+  const plugin = cap && cap.Plugins && cap.Plugins.FirebaseAuthentication;
+  return plugin && typeof plugin.signInWithGoogle === "function" ? plugin : null;
+}
+
+function isGoogleCancel(err) {
+  const text = String((err && (err.code || err.message)) || err || "").toLowerCase();
+  return text.includes("cancel") || text.includes("12501") || text.includes("popup_closed");
+}
+
+async function signInWithGoogleNative() {
+  const plugin = nativeGooglePlugin();
+  if (!plugin) {
+    setAccountMsg(t("googleNoteNative"), true);
+    return;
+  }
+  setAccountMsg(t("signingIn"));
+  try {
+    const result = await plugin.signInWithGoogle();
+    const idToken = result && result.credential && result.credential.idToken;
+    if (!idToken) {
+      setAccountMsg(t("err_INVALID_IDP_RESPONSE"), true);
+      return;
+    }
+    await exchangeGoogleIdToken(idToken, result.user || null);
+  } catch (err) {
+    if (isGoogleCancel(err)) {
+      setAccountMsg(""); // user backed out of the picker: stay quiet
+      return;
+    }
+    setAccountMsg(t("googleNoteFail"), true);
   }
 }
 
@@ -1891,13 +2017,26 @@ function renderGoogleButtons() {
   const slots = document.querySelectorAll(".google-slot");
   const notes = document.querySelectorAll(".google-note");
   if (!slots.length) return;
-  const clientId = firebaseConfig().googleClientId;
   const showNote = (key) => {
     slots.forEach((slot) => { slot.innerHTML = ""; slot.hidden = true; });
     notes.forEach((note) => { note.textContent = t(key); note.hidden = false; });
   };
+  if (isNativeApp()) {
+    if (!nativeGooglePlugin()) { showNote("googleNoteNative"); return; }
+    notes.forEach((note) => { note.hidden = true; });
+    slots.forEach((slot) => {
+      slot.hidden = false;
+      slot.innerHTML =
+        '<button type="button" class="btn google-native-btn">' +
+        '<span class="google-g" aria-hidden="true">G</span>' +
+        "<span>" + esc(t("signInWithGoogle")) + "</span></button>";
+      slot.querySelector(".google-native-btn")
+        .addEventListener("click", signInWithGoogleNative);
+    });
+    return;
+  }
+  const clientId = firebaseConfig().googleClientId;
   if (!clientId) { showNote("googleNoteEmpty"); return; }
-  if (isNativeApp()) { showNote("googleNoteNative"); return; }
   notes.forEach((note) => { note.hidden = true; });
   slots.forEach((slot) => { slot.hidden = false; });
   loadGoogleIdentity().then((google) => {
@@ -1919,6 +2058,59 @@ function renderGoogleButtons() {
   }).catch(() => showNote("googleNoteFail"));
 }
 
+/* ---------- password visibility ---------- */
+function resetPasswordVisibility() {
+  document.querySelectorAll(".pw-toggle").forEach((btn) => {
+    const wrap = btn.closest(".password-wrap");
+    const input = wrap && wrap.querySelector('input[name="password"]');
+    if (input) input.type = "password";
+    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-label", t("showPassword"));
+    btn.classList.remove("is-visible");
+  });
+}
+
+function setupPasswordToggles() {
+  document.querySelectorAll(".pw-toggle").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const wrap = btn.closest(".password-wrap");
+      const input = wrap && wrap.querySelector('input[name="password"]');
+      if (!input) return;
+      const visible = input.type === "password";
+      input.type = visible ? "text" : "password";
+      btn.setAttribute("aria-pressed", String(visible));
+      btn.setAttribute("aria-label", t(visible ? "hidePassword" : "showPassword"));
+      btn.classList.toggle("is-visible", visible);
+      input.focus();
+    });
+  });
+}
+
+/* ---------- settings & help ---------- */
+function setupHelp() {
+  const modal = document.getElementById("helpModal");
+  const openBtn = document.getElementById("helpBtn");
+  if (!modal || !openBtn) return;
+  const open = () => {
+    /* Install instructions only make sense in a regular browser. */
+    const installSection = document.getElementById("helpInstallSection");
+    if (installSection) {
+      installSection.hidden = !shouldShowInstallUi(isNativeApp(), isStandaloneDisplay());
+    }
+    refreshNotificationPermission();
+    modal.hidden = false;
+  };
+  const close = () => { modal.hidden = true; };
+  openBtn.addEventListener("click", open);
+  document.getElementById("helpClose").addEventListener("click", close);
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) close();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !modal.hidden) close();
+  });
+}
+
 /* ---------- welcome gate + account modal ---------- */
 function guestChosen() {
   try { return localStorage.getItem(GUEST_KEY) === "1"; } catch (err) { return false; }
@@ -1938,13 +2130,18 @@ function closeAccountSurfaces() {
   if (modal) modal.hidden = true;
   hideWelcome();
   setAccountMsg("");
+  resetPasswordVisibility();
 }
 
 function setupAccount() {
   const modal = document.getElementById("accountModal");
   const gate = document.getElementById("welcomeGate");
   const open = () => { modal.hidden = false; renderAccount(); renderGoogleButtons(); };
-  const close = () => { modal.hidden = true; setAccountMsg(""); };
+  const close = () => {
+    modal.hidden = true;
+    setAccountMsg("");
+    resetPasswordVisibility();
+  };
   document.getElementById("accountBtn").addEventListener("click", open);
   document.getElementById("accountClose").addEventListener("click", close);
   modal.addEventListener("click", (event) => {
@@ -1958,12 +2155,18 @@ function setupAccount() {
     rememberGuestChoice();
     closeAccountSurfaces();
     showToast(t("continuingGuest"));
+    enterApp();
   };
   document.getElementById("guestBtn").addEventListener("click", chooseGuest);
   const welcomeGuest = document.querySelector(".welcome-guest-btn");
   if (welcomeGuest) welcomeGuest.addEventListener("click", chooseGuest);
 
-  if (gate && shouldShowWelcome()) gate.hidden = false;
+  if (gate && shouldShowWelcome()) {
+    gate.hidden = false;
+  } else {
+    armNotificationRequestOnFirstGesture();
+  }
+  refreshNotificationPermission();
   renderGoogleButtons();
 
   /* Sign in / create account mode, shared by welcome + modal. */
@@ -1978,6 +2181,7 @@ function setupAccount() {
       document.querySelectorAll('.auth-form [name="password"]').forEach((input) => {
         input.autocomplete = ui.authMode === "signup" ? "new-password" : "current-password";
       });
+      resetPasswordVisibility();
       setAccountMsg("");
     });
   });
@@ -2008,6 +2212,7 @@ function setupAccount() {
         setAccountMsg("");
         closeAccountSurfaces();
         await afterSignIn();
+        enterApp();
       } catch (err) {
         setAccountMsg(err.message || t("somethingWrong"), true);
       } finally {
@@ -2230,31 +2435,98 @@ function startReminderLoop() {
   });
 }
 
+/* Notification permission: asked once when the user first enters the
+   app (after the welcome choice, so the tap counts as a gesture on
+   web). Once granted, the Allow banner disappears for good; if denied,
+   only a small note in Settings & help explains how to enable it —
+   the Reminders tab itself stays clean either way. */
+const NOTIF_ASKED_KEY = "me2027.notifAsked.v1";
+let notifPermission = "unknown"; // granted | denied | default | unsupported
+
+async function refreshNotificationPermission() {
+  const plugin = nativeNotifications();
+  if (plugin && plugin.checkPermissions) {
+    try {
+      const result = await plugin.checkPermissions();
+      notifPermission = result && result.display === "granted" ? "granted"
+        : result && result.display === "denied" ? "denied" : "default";
+    } catch (err) { notifPermission = "default"; }
+  } else if ("Notification" in window) {
+    notifPermission = Notification.permission;
+  } else {
+    notifPermission = "unsupported";
+  }
+  renderNotifyStatus();
+  return notifPermission;
+}
+
+async function requestNotificationPermission() {
+  const plugin = nativeNotifications();
+  try {
+    if (plugin && plugin.requestPermissions) {
+      const result = await plugin.requestPermissions();
+      notifPermission = result && result.display === "granted" ? "granted" : "denied";
+      if (notifPermission === "granted") rescheduleNativeReminders();
+    } else if ("Notification" in window) {
+      notifPermission = await Notification.requestPermission();
+    } else {
+      notifPermission = "unsupported";
+    }
+  } catch (err) {
+    /* Permission prompts can throw in some webviews; help note covers it. */
+  }
+  renderNotifyStatus();
+  return notifPermission;
+}
+
+let notifRequestArmed = false;
+async function requestNotificationsOnce() {
+  let asked = false;
+  try { asked = localStorage.getItem(NOTIF_ASKED_KEY) === "1"; } catch (err) { /* ignore */ }
+  if (asked) { refreshNotificationPermission(); return; }
+  try { localStorage.setItem(NOTIF_ASKED_KEY, "1"); } catch (err) { /* ignore */ }
+  await refreshNotificationPermission();
+  if (notifPermission === "default") await requestNotificationPermission();
+}
+
+/* Returning users never see the welcome gate, so there is no entry
+   tap: ask on their first interaction instead (web needs a gesture). */
+function armNotificationRequestOnFirstGesture() {
+  if (notifRequestArmed) return;
+  notifRequestArmed = true;
+  const ask = () => {
+    document.removeEventListener("pointerdown", ask);
+    document.removeEventListener("keydown", ask);
+    requestNotificationsOnce();
+  };
+  document.addEventListener("pointerdown", ask);
+  document.addEventListener("keydown", ask);
+}
+
+/* Called whenever the user enters the app: guest choice, sign-in,
+   Google sign-in. First entry triggers the one-time permission ask. */
+function enterApp() {
+  requestNotificationsOnce();
+}
+
 function renderNotifyStatus() {
+  const card = document.getElementById("notifyCard");
   const status = document.getElementById("notifyStatus");
   const btn = document.getElementById("notifyPermBtn");
-  if (!status || !btn) return;
-  if (nativeNotifications()) {
-    status.textContent = t("notifyNative");
-    btn.textContent = t("allowNotifications");
-    btn.hidden = false;
+  const helpDenied = document.getElementById("helpNotifDenied");
+  const helpBtn = document.getElementById("helpNotifyBtn");
+  if (helpDenied) helpDenied.hidden = notifPermission !== "denied";
+  if (helpBtn) helpBtn.hidden = notifPermission !== "default";
+  if (!card || !status || !btn) return;
+  if (notifPermission === "granted" || notifPermission === "denied" ||
+      notifPermission === "unsupported") {
+    card.hidden = true; // clean Reminders tab; help carries the note
     return;
   }
-  if (!("Notification" in window)) {
-    status.textContent = t("notifyUnsupported");
-    btn.hidden = true;
-    return;
-  }
-  if (Notification.permission === "granted") {
-    status.textContent = t("notifyGranted");
-    btn.hidden = true;
-  } else if (Notification.permission === "denied") {
-    status.textContent = t("notifyBlocked");
-    btn.hidden = true;
-  } else {
-    status.textContent = t("notifyDefault");
-    btn.hidden = false;
-  }
+  card.hidden = false;
+  status.textContent = t(nativeNotifications() ? "notifyNative" : "notifyDefault");
+  btn.textContent = t("allowNotifications");
+  btn.hidden = false;
 }
 
 function reminderCard(reminder, now) {
@@ -2364,22 +2636,14 @@ function setupReminders() {
     showToast(t("reminderSaved"));
   });
 
-  document.getElementById("notifyPermBtn").addEventListener("click", async () => {
-    const plugin = nativeNotifications();
-    try {
-      if (plugin && plugin.requestPermissions) {
-        await plugin.requestPermissions();
-        rescheduleNativeReminders();
-        showToast(t("notifAllowed"));
-      } else if ("Notification" in window) {
-        const result = await Notification.requestPermission();
-        showToast(result === "granted" ? t("notifOn") : t("notifNotAllowed"));
-      }
-    } catch (err) {
-      showToast(t("notifFail"));
-    }
-    renderNotifyStatus();
-  });
+  const askNotifications = async () => {
+    try { localStorage.setItem(NOTIF_ASKED_KEY, "1"); } catch (err) { /* ignore */ }
+    const result = await requestNotificationPermission();
+    showToast(result === "granted" ? t("notifOn") : t("notifNotAllowed"));
+  };
+  document.getElementById("notifyPermBtn").addEventListener("click", askNotifications);
+  const helpNotifyBtn = document.getElementById("helpNotifyBtn");
+  if (helpNotifyBtn) helpNotifyBtn.addEventListener("click", askNotifications);
 
   /* Dynamic reminder actions (toggle / edit / delete). */
   document.addEventListener("click", (event) => {

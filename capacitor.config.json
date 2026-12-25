@@ -1,1 +1,13 @@
-{"appId":"com.alkeenani.me2027","appName":"Me 2027","webDir":"www"}
+{
+  "appId": "com.alkeenani.me2027",
+  "appName": "Me 2027",
+  "webDir": "www",
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    }
+  }
+}

@@ -25,7 +25,7 @@ A dark, mobile-first planning dashboard for 2027: goals with progress rings, dai
 - **Reminders** — write what you have to do, pick a date and time, and choose how early to be reminded (at the time, 5/15/30 minutes, 1 hour, 1 day, or a custom lead time). See the notification note below.
 - **Focus** — a countdown timer (5/15/25/45/60-minute presets or custom) with a label for what you're studying, a progress ring, a finish notification + beep, and a stopwatch with laps. Completed sessions are logged with today/total summaries.
 - **Arabic / English** — switch the whole interface between Arabic (RTL) and English from the header or the welcome screen; your choice is remembered. Your own content is never translated.
-- **Guest or account** — a welcome screen on first run offers sign-in, account creation, **Sign in with Google** (browser version), or continuing as guest. Skip sign-in and everything stays on your device, or create an account (email + password or Google, multiple users supported) and your whole dashboard syncs online. Delete the app, reinstall, sign in — your data returns. See [Accounts + cloud sync](#optional-accounts--cloud-sync-firebase).
+- **Guest or account** — a welcome screen on first run offers sign-in, account creation, **Sign in with Google** (browser and Android app), or continuing as guest. Skip sign-in and everything stays on your device, or create an account (email + password or Google, multiple users supported) and your whole dashboard syncs online. Delete the app, reinstall, sign in — your data returns. See [Accounts + cloud sync](#optional-accounts--cloud-sync-firebase).
 - **Profile picture + display name** — upload a picture (shrunk on-device to a small image, no storage service) and set your name in the account screen; it shows in the header avatar and syncs with your account.
 - **Installable PWA + Android APK** — add it to your home screen from the browser, or download the APK from GitHub Releases. Works offline; syncs when you're back online.
 
@@ -35,7 +35,7 @@ The app ships with generic demo content (e.g. "Read 24 books", "Run 10K") so you
 
 - **Android app (APK):** reminders are scheduled on the phone itself, so they fire **even when the app is closed**. This is the reliable option.
 - **Browser / installed PWA:** reminders fire reliably **while the app is open or recently used**. Browsers don't let a plain website wake itself up later without a push server, and this project deliberately has no push server — so a reminder may arrive late if the app hasn't been opened in a while. The in-app list always shows what's due.
-- Either way, allow notifications when the app asks (Reminders tab → **Allow notifications**).
+- The app asks for notification permission once, the first time you enter it. After you allow it, the prompt disappears; instructions and the off-state note live under the gear icon (**Settings & help**).
 
 ## Screenshots
 
@@ -52,7 +52,7 @@ The APK is published on **GitHub Releases** — no extra file-hosting account ne
 2. Open the downloaded file on your Android phone. Android will ask to allow installing from your browser/file manager — allow it for this install.
 3. Open **Me 2027**, allow notifications, and either continue as guest or sign in.
 
-**Signing limit (important):** CI builds are debug-signed, and each build environment may produce a different signature. If a future APK has a different signature, Android may refuse to install it over the old one and you'd have to uninstall first — **guest data would be lost in that case, which is another reason to use an account** (your data then comes back on sign-in). This can be fixed later by storing a release keystore as a GitHub Actions secret and signing every build with it.
+**Signing:** CI signs every build with the **same stable keystore**, decoded from GitHub Actions secrets (names only: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` — values are never committed). Future versions therefore install **over** the previous one as a normal update, with your data kept. One-time exception: the old debug-signed builds (apk-1 / apk-2) cannot update to the stable signature, so uninstall that old app once before installing the first stable-signed build — guest data would be lost in that one switch, so sign in with an account first if you want it back.
 
 ## Optional: accounts + cloud sync (Firebase)
 
@@ -64,6 +64,7 @@ The app works fully without an account — your data just stays on this device (
 4. In Firestore, open the **Rules** tab, paste the whole contents of [`firestore.rules`](firestore.rules), and click **Publish**. This makes sure every signed-in user can only ever read/write their own dashboard document (`users/{their-uid}`) — everything else is denied. Do not skip this step.
 5. Open **Project settings** (gear icon) → **Your apps** → register a **Web app** (`</>` icon). Firebase shows a `firebaseConfig` object; copy three values from it into [`config.js`](config.js): `apiKey`, `authDomain`, and `projectId`.
 6. Save `config.js`, reload the app, and sign up / sign in from the account button in the header.
+7. For **Sign in with Google**: enable the **Google** provider under **Authentication → Sign-in method**, copy its **Web client ID** into `googleClientId` in `config.js` (web), and add your site domain under **Authentication → Settings → Authorized domains**. For the **Android app**, also register an **Android app** (`com.alkeenani.me2027`) in the same Firebase project, add the **SHA-1 and SHA-256** of the stable signing keystore under **Project settings → Your apps → Android app → SHA certificates**, download the real **`google-services.json`**, and replace the placeholder file at the repo root with it (it holds public identifiers, safe to commit). CI copies it to `android/app/`, sets `rgcfaIncludeGoogle = true`, and the native Google account picker runs through `@capacitor-firebase/authentication` (`skipNativeAuth: true` — the plugin returns an ID token and the app exchanges it with Firebase Auth exactly like the web flow).
 
 About the keys:
 
@@ -87,7 +88,7 @@ More notes:
 - Plain **HTML / CSS / JavaScript** — no framework, no build step for the web app.
 - **PWA**: web app manifest + service worker (offline app shell, installable, notification clicks focus the app).
 - **Accounts/sync (optional)**: Firebase Authentication (Identity Toolkit REST) + Cloud Firestore REST via plain `fetch`; one document per user (`users/{uid}`, dashboard JSON in a string field), protected by `firestore.rules` so only the owner can access it.
-- **Android**: [Capacitor](https://capacitorjs.com) wraps the same web app (`com.alkeenani.me2027`); `@capacitor/local-notifications` schedules reminder notifications natively. `scripts/copy-web.mjs` copies the web assets into `www/` (generated, gitignored) so the repo root stays the single source of truth. GitHub Actions (`.github/workflows/build-apk.yml`) builds `assembleDebug` and attaches the APK to a Release on manual run or `v*` tags.
+- **Android**: [Capacitor](https://capacitorjs.com) wraps the same web app (`com.alkeenani.me2027`); `@capacitor/local-notifications` schedules reminder notifications natively, and `@capacitor-firebase/authentication` provides native Google sign-in. `scripts/copy-web.mjs` copies the web assets into `www/` (generated, gitignored) so the repo root stays the single source of truth. GitHub Actions (`.github/workflows/build-apk.yml`) builds `assembleDebug` and attaches the APK to a Release on manual run or `v*` tags.
 - **localStorage** for guest state and the cached signed-in state (versioned key: `me2027.dashboard.v1`).
 - Mobile-first responsive layout, Arabic-friendly content areas (`dir="auto"`), visible focus states, and `prefers-reduced-motion` support.
 - All asset paths are relative, so it runs from a GitHub Pages repo subpath (`username.github.io/repo-name/`) as-is.
@@ -117,7 +118,7 @@ Or just run the **Build Android APK** workflow from the GitHub Actions tab — n
 
 1. Open the live demo link in your phone browser.
 2. **Android / Chrome:** tap **Install app** (or ⋮ → *Install app* / *Add to Home screen*).
-3. **iPhone / Safari:** tap Share → *Add to Home Screen*.
+3. **iPhone / Safari:** tap Share → *Add to Home Screen*. (iOS has no install prompt, so the app shows these instructions in Safari instead.) Notifications on iPhone work after adding it to the Home Screen (iOS 16.4 or newer). There is no native App Store build — that would need a paid Apple Developer Program membership; the installable PWA is the iPhone version.
 
 It then opens full-screen like a native app and works offline. As a guest, data stays in that browser on that device; with an account, it syncs and follows you.
 

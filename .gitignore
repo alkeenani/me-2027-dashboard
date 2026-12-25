@@ -19,3 +19,7 @@ local.properties
 keystore.properties
 *.keystore
 *.jks
+
+# google-services.json at the repo root holds public Firebase
+# identifiers (not secrets) and CI copies it into android/app/.
+!google-services.json

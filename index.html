@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Me 2027 — Personal Planning Dashboard</title>
   <meta name="description" content="A personal 2027 planning dashboard: goals, habits, money, lists, reminders and a focus timer. Use as guest on this device, or sign in to sync your data.">
   <meta name="theme-color" content="#0b101c">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,6 +30,9 @@
       <div class="account-area">
         <button type="button" class="lang-toggle" aria-label="Switch language">EN</button>
         <span id="syncStatus" class="sync-pill" role="status">Guest</span>
+        <button type="button" id="helpBtn" class="help-btn" data-i18n-aria="settingsHelp" aria-label="Settings and help">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+        </button>
         <button type="button" id="accountBtn" class="avatar-btn" aria-label="Account">
           <span id="accountAvatar" class="avatar" aria-hidden="true"></span>
         </button>
@@ -38,7 +41,7 @@
     </header>
 
     <p id="installHint" class="install-hint" hidden>
-      <span data-i18n="installHint">Tip: add this page to your home screen to use it like an app — it works offline and your data stays on this device.</span>
+      <span id="installHintText" data-i18n="installHint">Tip: add this page to your home screen to use it like an app — it works offline and your data stays on this device.</span>
       <button type="button" id="installHintClose" class="hint-close" data-i18n-aria="dismiss" aria-label="Dismiss">×</button>
     </p>
 
@@ -237,11 +240,10 @@
       <!-- ============ REMINDERS ============ -->
       <section id="tab-reminders" class="tab-panel" aria-label="Reminders">
         <div class="reminders-layout">
-          <article class="card notify-card">
+          <article class="card notify-card" id="notifyCard" hidden>
             <div>
               <h2 data-i18n="notifyTitle">🔔 Reminder notifications</h2>
               <p class="muted" id="notifyStatus">Allow notifications so Me 2027 can remind you before something is due.</p>
-              <p class="muted notify-note" data-i18n="notifyNote">In the browser/PWA, reminders fire reliably while the app is open or recently used. In the Android app, they are scheduled on the phone and fire even when the app is closed.</p>
             </div>
             <button type="button" id="notifyPermBtn" class="btn btn-primary" data-i18n="allowNotifications">Allow notifications</button>
           </article>
@@ -350,11 +352,6 @@
           <button type="button" class="lang-toggle" aria-label="Switch language">EN</button>
         </div>
         <h2 id="welcomeTitle" data-i18n="welcomeTitle">Welcome to Me 2027</h2>
-        <p class="muted" data-i18n="welcomeSub">Your year, planned: goals, habits, money, lists, reminders and focus.</p>
-        <div class="account-explain">
-          <p data-i18n="guestExplain">Guest: no sign-in needed. Your data stays only on this device — if you delete the app or clear the browser, it is gone.</p>
-          <p data-i18n="accountExplain">With an account: your dashboard is saved online. Delete the app, install it again, sign in, and your data comes back. You can also use the same account on your phone and computer.</p>
-        </div>
         <p class="account-note welcome-config-note" data-i18n="configNote" hidden>Cloud sync is not configured yet on this copy of the app, so sign-in is disabled for now. You can keep using everything as a guest — your data is saved on this device.</p>
         <p class="account-msg welcome-msg" role="status"></p>
         <nav class="pill-tabs pill-tabs--small" aria-label="Sign in or create account">
@@ -366,7 +363,13 @@
             <input name="email" type="email" autocomplete="email" required placeholder="you@example.com">
           </label>
           <label><span data-i18n="password">Password</span>
-            <input name="password" type="password" autocomplete="current-password" required minlength="6" data-i18n-ph="passwordPh" placeholder="At least 6 characters">
+            <span class="password-wrap">
+              <input name="password" type="password" autocomplete="current-password" required minlength="6" data-i18n-ph="passwordPh" placeholder="At least 6 characters">
+              <button type="button" class="pw-toggle" aria-pressed="false" aria-label="Show password">
+                <svg class="pw-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="pw-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 8 10 8a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3.5 8 10 8a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/></svg>
+              </button>
+            </span>
           </label>
           <div class="form-actions">
             <button type="submit" class="btn btn-primary auth-submit" data-i18n="signIn">Sign in</button>
@@ -403,16 +406,10 @@
           <label class="profile-name-label"><span data-i18n="displayName">Display name</span>
             <input id="profileNameInput" dir="auto" maxlength="60" data-i18n-ph="displayNamePh" placeholder="Your name">
           </label>
-          <p class="muted profile-hint" data-i18n="photoHint">A small picture, saved with your dashboard. It syncs with your account; as a guest it stays on this device.</p>
           <p id="profileMsg" class="account-msg" role="status"></p>
           <div class="form-actions">
             <button type="button" id="profileSaveBtn" class="btn btn-primary" data-i18n="saveProfile">Save profile</button>
           </div>
-        </div>
-
-        <div class="account-explain">
-          <p data-i18n="guestExplain">Guest: no sign-in needed. Your data stays only on this device — if you delete the app or clear the browser, it is gone.</p>
-          <p data-i18n="accountExplain">With an account: your dashboard is saved online. Delete the app, install it again, sign in, and your data comes back. You can also use the same account on your phone and computer.</p>
         </div>
         <p id="accountConfigNote" class="account-note" data-i18n="configNote" hidden>Cloud sync is not configured yet on this copy of the app, so sign-in is disabled for now. You can keep using everything as a guest — your data is saved on this device.</p>
         <p id="accountMsg" class="account-msg" role="status"></p>
@@ -427,7 +424,13 @@
               <input name="email" type="email" autocomplete="email" required placeholder="you@example.com">
             </label>
             <label><span data-i18n="password">Password</span>
+              <span class="password-wrap">
               <input name="password" type="password" autocomplete="current-password" required minlength="6" data-i18n-ph="passwordPh" placeholder="At least 6 characters">
+              <button type="button" class="pw-toggle" aria-pressed="false" aria-label="Show password">
+                <svg class="pw-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="pw-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 8 10 8a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3.5 8 10 8a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/></svg>
+              </button>
+            </span>
             </label>
             <div class="form-actions">
               <button type="submit" class="btn btn-primary auth-submit" id="authSubmitBtn" data-i18n="signIn">Sign in</button>
@@ -446,8 +449,53 @@
             <button type="button" id="syncNowBtn" class="btn" data-i18n="syncNow">Sync now</button>
             <button type="button" id="signOutBtn" class="btn" data-i18n="signOut">Sign out</button>
           </div>
-          <p class="muted" data-i18n="signOutNote">Signing out keeps a copy of your data on this device as a guest. Your online copy stays saved in your account.</p>
         </div>
+      </div>
+    </div>
+
+
+    <!-- ============ SETTINGS / HELP ============ -->
+    <div id="helpModal" class="modal-backdrop" hidden>
+      <div class="modal-card help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <button type="button" id="helpClose" class="hint-close" data-i18n-aria="closeHelp" aria-label="Close settings and help">×</button>
+        <h2 id="helpTitle" data-i18n="settingsHelp">Settings &amp; help</h2>
+        <section class="help-section">
+          <h3 data-i18n="helpAccountTitle">Account or guest</h3>
+          <p data-i18n="guestExplain">Guest: no sign-in needed. Your data stays only on this device — if you delete the app or clear the browser, it is gone.</p>
+          <p data-i18n="accountExplain">With an account: your dashboard is saved online. Delete the app, install it again, sign in, and your data comes back. You can also use the same account on your phone and computer.</p>
+          <p data-i18n="signOutNote">Signing out keeps a copy of your data on this device as a guest. Your online copy stays saved in your account.</p>
+        </section>
+        <section class="help-section">
+          <h3 data-i18n="helpNotifTitle">Notifications</h3>
+          <p data-i18n="notifyNote">In the browser/PWA, reminders fire reliably while the app is open or recently used. In the Android app, they are scheduled on the phone and fire even when the app is closed.</p>
+          <p id="helpNotifDenied" class="help-warn" data-i18n="helpNotifDenied" hidden>Notifications are off for this app. To turn them on, open your phone or browser settings for Me 2027 and allow notifications there.</p>
+          <button type="button" id="helpNotifyBtn" class="btn btn-small" data-i18n="allowNotifications" hidden>Allow notifications</button>
+        </section>
+        <section class="help-section">
+          <h3 data-i18n="helpLangTitle">Language</h3>
+          <p data-i18n="helpLangBody">Switch the whole interface between Arabic and English with the language button at the top. Your choice is remembered; your own content is never translated.</p>
+        </section>
+        <section class="help-section">
+          <h3 data-i18n="helpProfileTitle">Profile picture</h3>
+          <p data-i18n="photoHint">A small picture, saved with your dashboard. It syncs with your account; as a guest it stays on this device.</p>
+        </section>
+        <section class="help-section" id="helpInstallSection">
+          <h3 data-i18n="helpInstallTitle">Install the app</h3>
+          <p data-i18n="helpInstallBody">In the browser, tap Install app (or Add to Home Screen) to use Me 2027 like an app, offline, from your home screen.</p>
+        </section>
+        <section class="help-section">
+          <h3 data-i18n="helpIphoneTitle">On iPhone</h3>
+          <p data-i18n="helpIphoneBody">Open this site in Safari, tap Share, then Add to Home Screen. Notifications on iPhone work after adding it to the Home Screen (iOS 16.4 or newer).</p>
+        </section>
+        <section class="help-section">
+          <h3 data-i18n="helpRemindersTitle">Reminders</h3>
+          <p data-i18n="helpRemindersBody">Add a reminder with a date and time, and choose how early to be reminded. It will nudge you before it is due.</p>
+        </section>
+        <section class="help-section">
+          <h3 data-i18n="helpFocusTitle">Focus timer</h3>
+          <p data-i18n="helpFocusBody">Pick a preset or your own minutes, add what you are studying, and start. Finished sessions are logged with today and total summaries; the stopwatch has laps.</p>
+        </section>
+        <p class="made-by" data-i18n="madeBy">Made by Mohamed Ebrahim.</p>
       </div>
     </div>
 
@@ -455,7 +503,6 @@
 
     <footer class="app-footer">
       <p data-i18n="madeBy">Made by Mohamed Ebrahim.</p>
-      <p class="muted" data-i18n="footerNote">Guest data stays on this device. With an account, your dashboard syncs online so it comes back after reinstalling.</p>
     </footer>
   </div>
 
