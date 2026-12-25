@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Me 2027 — Personal Planning Dashboard</title>
+  <meta name="description" content="A personal 2027 planning dashboard: goals, habits, money, lists, reminders and a focus timer. Use as guest on this device, or sign in to sync your data.">
+  <meta name="theme-color" content="#0b101c">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Me 2027">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" aria-label="Me">Me</div>
+      <nav class="pill-tabs" aria-label="Main sections" role="tablist">
+        <button type="button" class="pill-tab is-active" data-tab="year" role="tab" aria-selected="true">2027</button>
+        <button type="button" class="pill-tab" data-tab="habits" role="tab" aria-selected="false">Habits</button>
+        <button type="button" class="pill-tab" data-tab="money" role="tab" aria-selected="false">Money</button>
+        <button type="button" class="pill-tab" data-tab="lists" role="tab" aria-selected="false">Lists</button>
+        <button type="button" class="pill-tab" data-tab="reminders" role="tab" aria-selected="false">Reminders</button>
+        <button type="button" class="pill-tab" data-tab="focus" role="tab" aria-selected="false">Focus</button>
+      </nav>
+      <div class="account-area">
+        <span id="syncStatus" class="sync-pill" role="status">Guest</span>
+        <button type="button" id="accountBtn" class="install-btn account-btn">👤 Guest</button>
+        <button type="button" id="installBtn" class="install-btn" hidden>Install app</button>
+      </div>
+    </header>
+
+    <p id="installHint" class="install-hint" hidden>
+      Tip: add this page to your home screen to use it like an app — it works offline and your data stays on this device.
+      <button type="button" id="installHintClose" class="hint-close" aria-label="Dismiss install tip">×</button>
+    </p>
+
+    <main>
+      <!-- ============ 2027 ============ -->
+      <section id="tab-year" class="tab-panel is-active" aria-label="2027 goals">
+        <div class="year-layout">
+          <article class="hero" aria-label="2027 overview">
+            <div class="hero-art" aria-hidden="true">
+              <svg viewBox="0 0 400 560" preserveAspectRatio="xMidYMax slice" focusable="false">
+                <defs>
+                  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#3b5bdb"/>
+                    <stop offset="0.45" stop-color="#9775fa"/>
+                    <stop offset="0.72" stop-color="#f2a65a"/>
+                    <stop offset="1" stop-color="#f7d08a"/>
+                  </linearGradient>
+                </defs>
+                <rect width="400" height="560" fill="url(#sky)"/>
+                <ellipse cx="150" cy="150" rx="70" ry="16" fill="#ffffff" opacity="0.35"/>
+                <ellipse cx="300" cy="220" rx="56" ry="12" fill="#ffffff" opacity="0.28"/>
+                <circle cx="262" cy="392" r="34" fill="#ffe8a3"/>
+                <path d="M0 452 Q 60 428 120 448 T 240 448 T 400 442 V560 H0 Z" fill="#4dabf7" opacity="0.85"/>
+                <path d="M0 486 Q 70 462 140 482 T 280 482 T 400 476 V560 H0 Z" fill="#74c0fc" opacity="0.9"/>
+                <path d="M0 524 Q 90 500 180 520 T 400 516 V560 H0 Z" fill="#f1d7a7"/>
+                <g>
+                  <path d="M96 430 L96 372 L140 430 Z" fill="#fff7e6"/>
+                  <path d="M88 430 L88 386 L58 430 Z" fill="#ffe3c2"/>
+                  <path d="M46 438 H152 L136 458 H64 Z" fill="#e03131"/>
+                </g>
+                <path d="M300 470 h44" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+              </svg>
+            </div>
+            <div class="hero-content">
+              <h1 class="hero-year">2027</h1>
+              <p class="hero-countdown" id="countdown">…</p>
+              <div class="year-line-card">
+                <label for="yearLine">One line for the year</label>
+                <textarea id="yearLine" rows="2" dir="auto" maxlength="160"
+                  placeholder="2027 is the year I…"></textarea>
+              </div>
+            </div>
+          </article>
+
+          <div class="year-main">
+            <nav class="pill-tabs pill-tabs--small" aria-label="2027 views" role="tablist">
+              <button type="button" class="pill-tab is-active" data-subtab="goals" role="tab" aria-selected="true">Goals</button>
+              <button type="button" class="pill-tab" data-subtab="yearmap" role="tab" aria-selected="false">Year map</button>
+              <button type="button" class="pill-tab" data-subtab="lookback" role="tab" aria-selected="false">Look back at 2026</button>
+            </nav>
+
+            <div id="subtab-goals" class="sub-panel is-active">
+              <div id="goalGrid" class="goal-grid"></div>
+              <button type="button" id="addGoalToggle" class="add-card">+ Add a goal</button>
+              <form id="goalForm" class="card form-card" hidden>
+                <h2 id="goalFormTitle">Add a goal</h2>
+                <label>Goal
+                  <input name="title" dir="auto" required maxlength="90" placeholder="e.g. Read 24 books">
+                </label>
+                <div class="form-row">
+                  <label>Category
+                    <input name="category" dir="auto" maxlength="30" placeholder="Work" list="categoryList">
+                    <datalist id="categoryList">
+                      <option value="Work"></option><option value="Health"></option>
+                      <option value="Money"></option><option value="Growth"></option>
+                      <option value="People"></option>
+                    </datalist>
+                  </label>
+                  <label>Target date
+                    <input name="targetDate" type="date">
+                  </label>
+                </div>
+                <label>Note <span class="muted">(optional)</span>
+                  <input name="note" dir="auto" maxlength="120" placeholder="How will you get there?">
+                </label>
+                <label>Progress <span id="goalProgressOut" class="muted">0%</span>
+                  <input name="progress" type="range" min="0" max="100" step="5" value="0">
+                </label>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Save goal</button>
+                  <button type="button" class="btn" id="goalFormCancel">Cancel</button>
+                </div>
+              </form>
+              <div id="categoryFilters" class="filter-row" aria-label="Filter goals by category"></div>
+            </div>
+
+            <div id="subtab-yearmap" class="sub-panel">
+              <div id="yearMap" class="year-map"></div>
+            </div>
+
+            <div id="subtab-lookback" class="sub-panel">
+              <div id="lookbackStats" class="stat-row"></div>
+              <div id="lookbackCards" class="lookback-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ HABITS ============ -->
+      <section id="tab-habits" class="tab-panel" aria-label="Habits and journal">
+        <div class="card week-card">
+          <div id="weekStrip" class="week-strip" role="listbox" aria-label="Choose a day"></div>
+        </div>
+
+        <div class="section-head">
+          <h2 id="habitDayTitle">Today</h2>
+          <span id="habitCount" class="muted"></span>
+          <button type="button" id="editHabitsBtn" class="btn btn-small">Edit habits</button>
+        </div>
+
+        <div id="habitGrid" class="habit-grid"></div>
+
+        <form id="habitForm" class="card form-card" hidden>
+          <h2>Add a habit</h2>
+          <label>Habit
+            <input name="title" dir="auto" required maxlength="60" placeholder="e.g. Drink 2L water">
+          </label>
+          <label>Detail <span class="muted">(optional)</span>
+            <input name="detail" dir="auto" maxlength="80" placeholder="A small reminder">
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save habit</button>
+            <button type="button" class="btn" id="habitFormCancel">Cancel</button>
+          </div>
+        </form>
+
+        <article class="card journal-card" aria-label="Journal">
+          <div class="journal-head">
+            <h2>Journal</h2>
+            <span id="journalMoodLabel" class="muted"></span>
+          </div>
+          <div id="moodPicker" class="mood-picker" role="radiogroup" aria-label="How was your day?"></div>
+          <label class="sr-only" for="journalText">How was your day?</label>
+          <textarea id="journalText" dir="auto" rows="3" maxlength="600"
+            placeholder="How was your day?"></textarea>
+          <div class="form-actions">
+            <button type="button" id="journalSave" class="btn btn-primary">Save entry</button>
+          </div>
+          <div id="journalList" class="journal-list"></div>
+        </article>
+      </section>
+
+      <!-- ============ MONEY ============ -->
+      <section id="tab-money" class="tab-panel" aria-label="Money">
+        <div class="money-layout">
+          <article class="card savings-card">
+            <div id="savingsRing"></div>
+            <div class="savings-meta">
+              <h2 id="savingsLabelOut">Savings goal</h2>
+              <p id="savingsSummary" class="muted"></p>
+              <form id="savingsForm" class="inline-form">
+                <label>Label
+                  <input name="label" dir="auto" maxlength="60" placeholder="Savings goal">
+                </label>
+                <label>Target
+                  <input name="target" type="number" min="0" step="any" inputmode="decimal" placeholder="0">
+                </label>
+                <button type="submit" class="btn btn-small">Save</button>
+              </form>
+            </div>
+          </article>
+
+          <div id="moneyTotals" class="stat-row"></div>
+
+          <form id="moneyForm" class="card form-card">
+            <h2>Add money entry</h2>
+            <div class="form-row">
+              <label>Kind
+                <select name="kind">
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                  <option value="savings">Savings</option>
+                </select>
+              </label>
+              <label>Amount
+                <input name="amount" type="number" min="0" step="any" inputmode="decimal" required placeholder="0">
+              </label>
+            </div>
+            <label>Note <span class="muted">(optional)</span>
+              <input name="note" dir="auto" maxlength="90" placeholder="What was it for?">
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Add entry</button>
+            </div>
+          </form>
+
+          <div id="moneyList" class="money-list"></div>
+        </div>
+      </section>
+
+      <!-- ============ LISTS ============ -->
+      <section id="tab-lists" class="tab-panel" aria-label="Lists">
+        <div id="listsGrid" class="lists-grid"></div>
+      </section>
+
+      <!-- ============ REMINDERS ============ -->
+      <section id="tab-reminders" class="tab-panel" aria-label="Reminders">
+        <div class="reminders-layout">
+          <article class="card notify-card">
+            <div>
+              <h2>🔔 Reminder notifications</h2>
+              <p class="muted" id="notifyStatus">Allow notifications so Me 2027 can remind you before something is due.</p>
+              <p class="muted notify-note">In the browser/PWA, reminders fire reliably while the app is open or recently used. In the Android app, they are scheduled on the phone and fire even when the app is closed.</p>
+            </div>
+            <button type="button" id="notifyPermBtn" class="btn btn-primary">Allow notifications</button>
+          </article>
+
+          <form id="reminderForm" class="card form-card">
+            <h2 id="reminderFormTitle">Add a reminder</h2>
+            <label>What do you have to do?
+              <input name="title" dir="auto" required maxlength="120" placeholder="e.g. Submit the assignment">
+            </label>
+            <div class="form-row">
+              <label>Date &amp; time
+                <input name="dueAt" type="datetime-local" required>
+              </label>
+              <label>Remind me before
+                <select name="lead">
+                  <option value="0">At the time</option>
+                  <option value="5">5 minutes before</option>
+                  <option value="15" selected>15 minutes before</option>
+                  <option value="30">30 minutes before</option>
+                  <option value="60">1 hour before</option>
+                  <option value="1440">1 day before</option>
+                  <option value="custom">Custom…</option>
+                </select>
+              </label>
+            </div>
+            <label id="reminderCustomLeadWrap" hidden>Custom lead time (minutes)
+              <input name="leadCustom" type="number" min="0" max="10080" step="1" inputmode="numeric" placeholder="e.g. 45">
+            </label>
+            <label>Note <span class="muted">(optional)</span>
+              <input name="note" dir="auto" maxlength="160" placeholder="Anything to remember?">
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="reminderSubmitBtn">Save reminder</button>
+              <button type="button" class="btn" id="reminderCancelBtn" hidden>Cancel edit</button>
+            </div>
+          </form>
+
+          <div class="section-head"><h2>Upcoming</h2><span id="reminderCount" class="muted"></span></div>
+          <div id="reminderUpcoming" class="reminder-list"></div>
+          <div class="section-head"><h2>Past &amp; done</h2></div>
+          <div id="reminderPast" class="reminder-list"></div>
+        </div>
+      </section>
+
+      <!-- ============ FOCUS ============ -->
+      <section id="tab-focus" class="tab-panel" aria-label="Focus timer and stopwatch">
+        <div class="focus-layout">
+          <article class="card focus-card">
+            <h2>⏱️ Focus timer</h2>
+            <label class="focus-label">What are you studying / doing?
+              <input id="focusLabel" dir="auto" maxlength="90" placeholder="e.g. Database Systems revision">
+            </label>
+            <div class="preset-row" role="group" aria-label="Timer presets">
+              <button type="button" class="filter-pill" data-action="timer-preset" data-minutes="5">5 min</button>
+              <button type="button" class="filter-pill" data-action="timer-preset" data-minutes="15">15 min</button>
+              <button type="button" class="filter-pill is-active" data-action="timer-preset" data-minutes="25">25 min</button>
+              <button type="button" class="filter-pill" data-action="timer-preset" data-minutes="45">45 min</button>
+              <button type="button" class="filter-pill" data-action="timer-preset" data-minutes="60">60 min</button>
+            </div>
+            <form id="timerCustomForm" class="inline-form">
+              <label>Custom minutes
+                <input name="minutes" type="number" min="1" max="600" step="1" inputmode="numeric" placeholder="e.g. 90">
+              </label>
+              <button type="submit" class="btn btn-small">Set</button>
+            </form>
+            <div class="focus-display">
+              <div id="timerRing"></div>
+              <div>
+                <div id="timerTime" class="focus-time" role="timer" aria-live="off">25:00</div>
+                <div id="timerState" class="muted">Ready</div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="button" id="timerStartBtn" class="btn btn-primary">Start</button>
+              <button type="button" id="timerPauseBtn" class="btn" hidden>Pause</button>
+              <button type="button" id="timerResetBtn" class="btn">Reset</button>
+            </div>
+          </article>
+
+          <article class="card focus-card">
+            <h2>⏲️ Stopwatch</h2>
+            <div id="stopwatchTime" class="focus-time" role="timer" aria-live="off">00:00.0</div>
+            <div class="form-actions">
+              <button type="button" id="swStartBtn" class="btn btn-primary">Start</button>
+              <button type="button" id="swPauseBtn" class="btn" hidden>Pause</button>
+              <button type="button" id="swLapBtn" class="btn" hidden>Lap</button>
+              <button type="button" id="swResetBtn" class="btn">Reset</button>
+            </div>
+            <ol id="swLaps" class="lap-list" aria-label="Laps"></ol>
+          </article>
+
+          <article class="card focus-card focus-history">
+            <h2>Focus sessions</h2>
+            <div id="focusSummary" class="stat-row"></div>
+            <div id="focusList" class="reminder-list"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============ ACCOUNT ============ -->
+    <div id="accountModal" class="modal-backdrop" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+        <button type="button" id="accountClose" class="hint-close" aria-label="Close account">×</button>
+        <h2 id="accountTitle">Your account</h2>
+        <p id="accountWho" class="muted"></p>
+        <div class="account-explain">
+          <p><strong>Guest:</strong> no sign-in needed. Your data stays only on this device — if you delete the app or clear the browser, it is gone.</p>
+          <p><strong>With an account:</strong> your dashboard is saved online. Delete the app, install it again, sign in, and your data comes back. You can also use the same account on your phone and computer.</p>
+        </div>
+        <p id="accountConfigNote" class="account-note" hidden>☁️ Cloud sync is not configured yet on this copy of the app, so sign-in is disabled for now. You can keep using everything as a guest — your data is saved on this device.</p>
+        <p id="accountMsg" class="account-msg" role="status"></p>
+
+        <div id="accountSignedOut">
+          <nav class="pill-tabs pill-tabs--small" aria-label="Sign in or create account">
+            <button type="button" class="pill-tab is-active" data-authmode="signin">Sign in</button>
+            <button type="button" class="pill-tab" data-authmode="signup">Create account</button>
+          </nav>
+          <form id="authForm" class="form-card auth-form">
+            <label>Email
+              <input name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+            </label>
+            <label>Password
+              <input name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters">
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="authSubmitBtn">Sign in</button>
+              <button type="button" class="btn" id="forgotPasswordBtn">Forgot password?</button>
+            </div>
+          </form>
+          <button type="button" id="guestBtn" class="btn guest-btn">Continue as guest</button>
+        </div>
+
+        <div id="accountSignedIn" hidden>
+          <p class="muted" id="accountSyncLine"></p>
+          <div class="form-actions">
+            <button type="button" id="syncNowBtn" class="btn">Sync now</button>
+            <button type="button" id="signOutBtn" class="btn">Sign out</button>
+          </div>
+          <p class="muted">Signing out keeps a copy of your data on this device as a guest. Your online copy stays saved in your account.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+    <footer class="app-footer">
+      <p>Vibe coded with Muse AI — not hand-written. Idea, direction and feedback by Mohamed Ebrahim.</p>
+      <p class="muted">Guest data stays on this device. With an account, your dashboard syncs online so it comes back after reinstalling.</p>
+    </footer>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>

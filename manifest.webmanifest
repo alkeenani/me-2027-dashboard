@@ -1,0 +1,32 @@
+{
+  "background_color": "#0b101c",
+  "description": "A personal 2027 planning dashboard: goals, habits, money, lists, reminders and a focus timer. Guest mode on-device, or sign in to sync.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "./icon.svg",
+      "type": "image/svg+xml"
+    },
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "./icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any maskable",
+      "sizes": "512x512",
+      "src": "./icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "./",
+  "name": "Me 2027",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "Me 2027",
+  "start_url": "./",
+  "theme_color": "#0b101c"
+}

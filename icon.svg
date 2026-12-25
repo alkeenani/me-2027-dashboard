@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b5bdb"/>
+      <stop offset="0.55" stop-color="#9775fa"/>
+      <stop offset="0.85" stop-color="#f2a65a"/>
+      <stop offset="1" stop-color="#f7d08a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#0b101c"/>
+  <rect x="36" y="36" width="440" height="440" rx="72" fill="url(#sky)"/>
+  <text x="256" y="196" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="118" font-weight="800" letter-spacing="-4" fill="#ffffff">2027</text>
+  <circle cx="340" cy="330" r="40" fill="#ffe8a3"/>
+  <path d="M36 392 Q 110 366 184 388 T 332 388 T 476 382 V476 H36 Z" fill="#4dabf7" opacity="0.9"/>
+  <path d="M36 428 Q 130 404 224 424 T 476 420 V476 H36 Z" fill="#f1d7a7"/>
+  <path d="M150 384 L150 312 L202 384 Z" fill="#fff7e6"/>
+  <path d="M140 384 L140 330 L104 384 Z" fill="#ffe3c2"/>
+  <path d="M92 392 H216 L196 416 H114 Z" fill="#e03131"/>
+</svg>
