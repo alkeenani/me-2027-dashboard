@@ -2,7 +2,7 @@
 
 A dark, mobile-first planning dashboard for 2027: goals with progress rings, daily habits, a mood journal, money tracking, lists, reminders with notifications, and a focus timer/stopwatch. Use it in the browser, install it on your phone as a PWA, or download the Android APK. Use it as a **guest** (data stays on your device) or **create an account** so your data syncs online and comes back after reinstalling.
 
-**Live demo:** _Coming soon — this link will be added after GitHub Pages is enabled._
+**Live demo:** https://alkeenani.github.io/me-2027-dashboard/
 
 ---
 
