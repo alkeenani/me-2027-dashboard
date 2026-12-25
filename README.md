@@ -12,8 +12,6 @@ A dark, mobile-first planning dashboard for 2027: goals with progress rings, dai
 
 > **تنويه مهم:** المشروع ده اتعمل بـ **Vibe Coding** باستخدام Muse (Meta AI). محمد صاحب الفكرة ووجّه التصميم والملاحظات، لكنه **مكتبش الكود بإيده**. التنفيذ اتولّد بالذكاء الاصطناعي واتجرب واتعدل بناءً على الاستخدام، مش مكتوب سطر سطر يدويًا. المشروع منشور كأداة شخصية للتنظيم وتجربة في الـ vibe coding، مش كعرض لمهارة كتابة كود يدوي.
 
-**Design inspiration:** the layout and visual style were inspired by [Karim Eltalawi's TikTok video](https://www.tiktok.com/@karimeltalawii/video/7721491639348333845) showing his personal 2027 dashboard, and recreated from screenshots of that video. No code was copied from him — he never published any; only the design idea was recreated, with generic demo content.
-
 ---
 
 ## Features
