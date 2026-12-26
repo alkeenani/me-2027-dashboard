@@ -2,7 +2,7 @@
 /* Me 2027 service worker — caches the app shell for offline use.
    All paths are relative so it works from a GitHub Pages repo subpath. */
 
-const CACHE_NAME = "me2027-shell-v6";
+const CACHE_NAME = "me2027-shell-v7";
 const APP_SHELL = [
   "./",
   "./index.html",

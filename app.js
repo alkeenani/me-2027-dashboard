@@ -42,7 +42,7 @@ const STRINGS = {
     installHint: "Tip: add this page to your home screen to use it like an app — it works offline and your data stays on this device.",
     dismiss: "Dismiss",
     tabHabits: "Habits", tabMoney: "Money", tabLists: "Lists",
-    tabReminders: "Reminders", tabFocus: "Focus",
+    tabCounters: "Counters", tabReminders: "Reminders", tabFocus: "Focus",
     yearLineLabel: "One line for the year", yearLinePh: "2027 is the year I…",
     countersTitle: "⏳ Counters",
     countersHint: "Add a counter for anything — recovery, a habit streak, a big day — and watch the days and months add up. Counters save with your dashboard and sync with your account.",
@@ -227,7 +227,7 @@ const STRINGS = {
     installHint: "نصيحة: ضيف الصفحة دي لشاشة موبايلك الرئيسية عشان تستخدمها كتطبيق — بتشتغل من غير نت وبياناتك على جهازك.",
     dismiss: "إغلاق",
     tabHabits: "العادات", tabMoney: "الفلوس", tabLists: "القوائم",
-    tabReminders: "التذكيرات", tabFocus: "التركيز",
+    tabCounters: "العدّادات", tabReminders: "التذكيرات", tabFocus: "التركيز",
     yearLineLabel: "جملة واحدة للسنة", yearLinePh: "2027 هي السنة اللي…",
     countersTitle: "⏳ العدّادات",
     countersHint: "ضيف عدّاد لأي حاجة — تعافي، عادة مكمل عليها، يوم مهم — وشوف الأيام والشهور وهي بتزيد. العدّادات بتتحفظ مع داشبوردك وتتزامن مع حسابك.",
@@ -1245,7 +1245,7 @@ function switchTab(tab) {
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-selected", String(active));
   });
-  ["year", "habits", "money", "lists", "reminders", "focus"].forEach((name) => {
+  ["year", "habits", "money", "lists", "counters", "reminders", "focus"].forEach((name) => {
     document.getElementById("tab-" + name).classList.toggle("is-active", name === tab);
   });
 }
