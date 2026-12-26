@@ -2,13 +2,13 @@
 /* Me 2027 service worker — caches the app shell for offline use.
    All paths are relative so it works from a GitHub Pages repo subpath. */
 
-const CACHE_NAME = "me2027-shell-v7";
+const CACHE_NAME = "me2027-shell-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./config.js",
-  "./app.js",
+  "./styles.css?v=8",
+  "./config.js?v=8",
+  "./app.js?v=8",
   "./manifest.webmanifest",
   "./icon.svg",
   "./icon-192.png",
@@ -18,7 +18,7 @@ const APP_SHELL = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(APP_SHELL.map((u) => new Request(u, { cache: "reload" }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -45,20 +45,19 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // App shell assets: cache first, then network (and refresh the cache).
+  // App shell assets: network first so HTML/JS/CSS versions never mix
+  // (a stale app.js with fresh index.html broke the Counters tab once),
+  // falling back to the cache when offline.
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const network = fetch(request)
-        .then((response) => {
-          if (response && response.ok && new URL(request.url).origin === self.location.origin) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })
+    fetch(request)
+      .then((response) => {
+        if (response && response.ok && new URL(request.url).origin === self.location.origin) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request, { ignoreSearch: true }))
   );
 });
 
