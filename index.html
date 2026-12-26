@@ -87,6 +87,29 @@
           </article>
 
           <div class="year-main">
+            <article class="card counters-card" aria-label="Counters">
+              <div class="counters-head">
+                <h2 data-i18n="countersTitle">Counters</h2>
+                <p class="muted" data-i18n="countersHint">Add a counter for anything — recovery, a habit streak, a big day — and watch the days and months add up.</p>
+              </div>
+              <div id="counterCelebration" class="counter-celebration" role="status" hidden></div>
+              <div id="counterGrid" class="counter-grid"></div>
+              <button type="button" id="addCounterToggle" class="add-card" data-i18n="addCounter">+ Add a counter</button>
+              <form id="counterForm" class="card form-card" hidden>
+                <h2 id="counterFormTitle">Add a counter</h2>
+                <label><span data-i18n="counterName">Counter name</span>
+                  <input name="title" dir="auto" required maxlength="70" data-i18n-ph="counterNamePh" placeholder="e.g. Since my surgery">
+                </label>
+                <label><span data-i18n="counterStartDate">Start date</span>
+                  <input name="startDate" type="date" required>
+                </label>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" data-i18n="saveCounter">Save counter</button>
+                  <button type="button" class="btn" id="counterFormCancel" data-i18n="cancel">Cancel</button>
+                </div>
+              </form>
+            </article>
+
             <nav class="pill-tabs pill-tabs--small" aria-label="2027 views" role="tablist">
               <button type="button" class="pill-tab is-active" data-subtab="goals" role="tab" aria-selected="true" data-i18n="goals">Goals</button>
               <button type="button" class="pill-tab" data-subtab="yearmap" role="tab" aria-selected="false" data-i18n="yearMap">Year map</button>

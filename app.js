@@ -44,6 +44,23 @@ const STRINGS = {
     tabHabits: "Habits", tabMoney: "Money", tabLists: "Lists",
     tabReminders: "Reminders", tabFocus: "Focus",
     yearLineLabel: "One line for the year", yearLinePh: "2027 is the year I…",
+    countersTitle: "⏳ Counters",
+    countersHint: "Add a counter for anything — recovery, a habit streak, a big day — and watch the days and months add up. Counters save with your dashboard and sync with your account.",
+    addCounter: "+ Add a counter", addCounterTitle: "Add a counter",
+    editCounter: "Edit counter", counterName: "Counter name",
+    counterNamePh: "e.g. Since my surgery",
+    counterStartDate: "Start date", saveCounter: "Save counter",
+    noCounters: "No counters yet. Add your first one below — anything you want to count the days from.",
+    deleteCounterConfirm: "Delete counter \"{title}\"?",
+    counterDays: "{days} days",
+    counterMonthsDays: "{months} months and {days} days",
+    counterMonthsOnly: "{months} months",
+    counterDaysOnly: "{days} days so far",
+    counterCelebration: "🎉 {label}: {months} months today — keep going, you're doing great!",
+    counterNext: "Next month milestone in {days} days ({date})",
+    counterFuture: "Starts in {days} days ({date})",
+    counterSince: "Since {date}",
+    aclInjuryCounter: "ACL injury", aclSurgeryCounter: "ACL surgery",
     goals: "Goals", yearMap: "Year map", lookBack: "Look back at 2026",
     addGoal: "+ Add a goal", addGoalTitle: "Add a goal", editGoal: "Edit goal",
     goal: "Goal", goalPh: "e.g. Read 24 books", category: "Category",
@@ -212,6 +229,23 @@ const STRINGS = {
     tabHabits: "العادات", tabMoney: "الفلوس", tabLists: "القوائم",
     tabReminders: "التذكيرات", tabFocus: "التركيز",
     yearLineLabel: "جملة واحدة للسنة", yearLinePh: "2027 هي السنة اللي…",
+    countersTitle: "⏳ العدّادات",
+    countersHint: "ضيف عدّاد لأي حاجة — تعافي، عادة مكمل عليها، يوم مهم — وشوف الأيام والشهور وهي بتزيد. العدّادات بتتحفظ مع داشبوردك وتتزامن مع حسابك.",
+    addCounter: "+ ضيف عدّاد", addCounterTitle: "ضيف عدّاد",
+    editCounter: "عدّل العدّاد", counterName: "اسم العدّاد",
+    counterNamePh: "مثال: من يوم العملية",
+    counterStartDate: "تاريخ البداية", saveCounter: "احفظ العدّاد",
+    noCounters: "لسه مفيش عدّادات. ضيف أول واحد تحت — أي حاجة عاوز تعدّ الأيام من يومها.",
+    deleteCounterConfirm: "تمسح عدّاد \"{title}\"؟",
+    counterDays: "{days} يوم",
+    counterMonthsDays: "{months} شهر و{days} يوم",
+    counterMonthsOnly: "{months} شهر",
+    counterDaysOnly: "{days} يوم لحد دلوقتي",
+    counterCelebration: "🎉 {label}: النهارده كملت {months} شهر — عاش يا بطل، كمّل!",
+    counterNext: "الاحتفال الجاي بعد {days} يوم ({date})",
+    counterFuture: "هيبدأ بعد {days} يوم ({date})",
+    counterSince: "من {date}",
+    aclInjuryCounter: "إصابة ACL", aclSurgeryCounter: "عملية ACL",
     goals: "الأهداف", yearMap: "خريطة السنة", lookBack: "نظرة على 2026",
     addGoal: "+ ضيف هدف", addGoalTitle: "ضيف هدف", editGoal: "عدّل الهدف",
     goal: "الهدف", goalPh: "مثال: أقرأ 24 كتاب", category: "التصنيف",
@@ -446,6 +480,23 @@ function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
+/* Default counters shown to everyone, at Mohamed's request: his ACL
+   injury and surgery recovery counters. Users can edit or delete them
+   like any other counter; countersSeeded makes sure they are only
+   added once and never come back after a user deletes them. */
+const DEFAULT_COUNTERS = [
+  { seedKey: "aclInjuryCounter", title: "إصابة ACL", startDate: "2026-07-21" },
+  { seedKey: "aclSurgeryCounter", title: "عملية ACL", startDate: "2026-08-06" },
+];
+
+function defaultCounters() {
+  return DEFAULT_COUNTERS.map((c) => ({ id: uid(), ...c }));
+}
+
+function counterTitle(counter) {
+  return (counter.seedKey && t(counter.seedKey)) || counter.title;
+}
+
 function seedState() {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
@@ -510,6 +561,8 @@ function seedState() {
       },
     ],
     focusSessions: [], // [{ id, label, minutes, endedAt, day, kind }]
+    counters: defaultCounters(), // [{ id, title, startDate: "YYYY-MM-DD", seedKey? }]
+    countersSeeded: true, // default counters already added once
     profile: { name: "", avatar: "" }, // avatar: small data URL (<=~50KB)
   };
 }
@@ -521,6 +574,42 @@ function normalizeState(raw) {
   if (!raw || typeof raw !== "object") return base;
   const next = Object.assign({}, base, raw);
   next.settings = Object.assign({}, base.settings, raw.settings || {});
+  const validDay = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+    toDayKey(parseDay(v)) === v ? v : "";
+  delete next.settings.recovery;
+  next.counters = (Array.isArray(raw.counters) ? raw.counters : [])
+    .filter((c) => c && c.title && validDay(c.startDate))
+    .map((c) => ({
+      id: c.id || uid(),
+      title: String(c.title).slice(0, 70),
+      startDate: c.startDate,
+      ...(DEFAULT_COUNTERS.some((d) => d.seedKey === c.seedKey)
+        ? { seedKey: c.seedKey } : {}),
+    }));
+  /* Seed the default ACL counters once for existing users (including
+     those whose counters list is still empty). The countersSeeded flag
+     is saved with the state, so deleting a default counter sticks. */
+  next.countersSeeded = Boolean(raw.countersSeeded);
+  if (!next.countersSeeded) {
+    DEFAULT_COUNTERS.forEach((d) => {
+      const titles = [d.title, STRINGS.en[d.seedKey], STRINGS.ar[d.seedKey]];
+      if (!next.counters.some((c) => c.seedKey === d.seedKey ||
+          (c.startDate === d.startDate && titles.includes(c.title)))) {
+        next.counters.push({ id: uid(), ...d });
+      }
+    });
+    next.countersSeeded = true;
+  }
+  /* Migrate the short-lived fixed ACL recovery dates, if a user set
+     them, into ordinary counters they can rename or delete. */
+  const rawRecovery = (raw.settings && raw.settings.recovery &&
+    typeof raw.settings.recovery === "object") ? raw.settings.recovery : {};
+  [["ACL injury", rawRecovery.injuryDate], ["ACL surgery", rawRecovery.surgeryDate]]
+    .forEach(([title, date]) => {
+      if (validDay(date) && !next.counters.some((c) => c.startDate === date && c.title === title)) {
+        next.counters.push({ id: uid(), title, startDate: date });
+      }
+    });
   ["goals", "habits", "habitLogs", "journal", "money", "lists", "review",
     "reminders", "focusSessions"].forEach((key) => {
     if (!Array.isArray(next[key])) next[key] = [];
@@ -573,6 +662,7 @@ const ui = {
   editHabits: false,
   editingGoalId: null,
   editingReminderId: null,
+  editingCounterId: null,
   mood: 2,
   authMode: "signin",
 };
@@ -689,6 +779,117 @@ function renderCountdown() {
 function renderYearLine() {
   const input = document.getElementById("yearLine");
   if (document.activeElement !== input) input.value = state.settings.yearLine || "";
+}
+
+/* ---------- counters (free-form day counters) ----------
+   Any user can add counters for anything: a title + start date.
+   Stored in state.counters, so they sync with the account and stay
+   local for guests. The two default ACL counters are Mohamed's and
+   are shown to everyone at his request. */
+function addMonthsClamped(date, months) {
+  const target = new Date(date.getFullYear(), date.getMonth() + months, 1);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(date.getDate(), lastDay));
+  return target;
+}
+
+function counterInfo(dateKey, today) {
+  if (!dateKey) return null;
+  const start = parseDay(dateKey);
+  const now = today || parseDay(toDayKey(new Date()));
+  const days = Math.round((now - start) / 86400000);
+  if (days < 0) return { future: true, days, startDate: start };
+  let months = (now.getFullYear() - start.getFullYear()) * 12 +
+    (now.getMonth() - start.getMonth());
+  if (addMonthsClamped(start, months) > now) months -= 1;
+  const lastMilestone = addMonthsClamped(start, months);
+  const nextMilestone = addMonthsClamped(start, months + 1);
+  const span = Math.max(1, Math.round((nextMilestone - lastMilestone) / 86400000));
+  const intoMonth = Math.round((now - lastMilestone) / 86400000);
+  return {
+    future: false,
+    days,
+    months,
+    restDays: intoMonth,
+    isMilestone: months > 0 && intoMonth === 0,
+    nextDate: nextMilestone,
+    daysToNext: Math.round((nextMilestone - now) / 86400000),
+    monthProgress: Math.min(100, Math.round((intoMonth / span) * 100)),
+  };
+}
+
+function counterBodyHtml(info, dateKey) {
+  if (!info) return "";
+  if (info.future) {
+    const when = info.startDate.toLocaleDateString(locale(),
+      { day: "numeric", month: "long", year: "numeric" });
+    return '<p class="muted counter-empty">' +
+      esc(t("counterFuture", { days: Math.abs(info.days), date: when })) + "</p>";
+  }
+  const monthsText = info.months > 0
+    ? (info.restDays > 0
+      ? t("counterMonthsDays", { months: info.months, days: info.restDays })
+      : t("counterMonthsOnly", { months: info.months }))
+    : t("counterDaysOnly", { days: info.days });
+  const since = parseDay(dateKey).toLocaleDateString(locale(),
+    { day: "numeric", month: "long", year: "numeric" });
+  const next = info.nextDate.toLocaleDateString(locale(),
+    { day: "numeric", month: "long" });
+  return (
+    '<p class="counter-days">' + esc(t("counterDays", { days: info.days })) + "</p>" +
+    '<p class="counter-months">' + esc(monthsText) + "</p>" +
+    '<p class="muted counter-since">' + esc(t("counterSince", { date: since })) + "</p>" +
+    '<div class="counter-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+      info.monthProgress + '"><span style="width:' + info.monthProgress + '%"></span></div>' +
+    '<p class="muted counter-next">' +
+      esc(t("counterNext", { days: info.daysToNext, date: next })) + "</p>"
+  );
+}
+
+function renderCounters() {
+  const grid = document.getElementById("counterGrid");
+  if (!grid) return;
+  const celebrations = [];
+  if (!state.counters.length) {
+    grid.innerHTML = '<div class="empty-note">' + esc(t("noCounters")) + "</div>";
+  } else {
+    grid.innerHTML = state.counters.map((counter) => {
+      const info = counterInfo(counter.startDate);
+      if (info && info.isMilestone) {
+        celebrations.push(t("counterCelebration",
+          { label: counterTitle(counter), months: info.months }));
+      }
+      return (
+        '<section class="counter-tile' + (info && info.isMilestone ? " is-milestone" : "") + '">' +
+        '<div class="counter-tile-head">' +
+        '<h3 class="counter-title" dir="auto">' + esc(counterTitle(counter)) + "</h3>" +
+        '<div class="counter-actions">' +
+        '<button type="button" class="icon-btn" data-action="counter-edit" data-id="' + counter.id +
+          '" aria-label="' + esc(t("editItem", { title: counterTitle(counter) })) + '">✎</button>' +
+        '<button type="button" class="icon-btn" data-action="counter-delete" data-id="' + counter.id +
+          '" aria-label="' + esc(t("deleteItem", { title: counterTitle(counter) })) + '">🗑</button>' +
+        "</div></div>" +
+        counterBodyHtml(info, counter.startDate) +
+        "</section>"
+      );
+    }).join("");
+  }
+  const banner = document.getElementById("counterCelebration");
+  if (banner) {
+    banner.hidden = celebrations.length === 0;
+    banner.textContent = celebrations.join(" ");
+  }
+}
+
+function openCounterForm(counter) {
+  const form = document.getElementById("counterForm");
+  ui.editingCounterId = counter ? counter.id : null;
+  document.getElementById("counterFormTitle").textContent =
+    counter ? t("editCounter") : t("addCounterTitle");
+  form.elements.title.value = counter ? counterTitle(counter) : "";
+  form.elements.startDate.value = counter ? counter.startDate : toDayKey(new Date());
+  form.hidden = false;
+  form.elements.title.focus();
 }
 
 /* ---------- goals ---------- */
@@ -1023,6 +1224,7 @@ function renderLists() {
 function renderAll() {
   renderCountdown();
   renderYearLine();
+  renderCounters();
   renderGoals();
   renderYearMap();
   renderLookback();
@@ -1080,6 +1282,16 @@ function handleAction(action, el, event) {
       const goal = state.goals.find((g) => g.id === id);
       if (goal && !window.confirm(t("deleteGoalConfirm", { title: goal.title }))) return;
       state.goals = state.goals.filter((g) => g.id !== id);
+      break;
+    }
+    case "counter-edit": {
+      openCounterForm(state.counters.find((c) => c.id === id));
+      return;
+    }
+    case "counter-delete": {
+      const counter = state.counters.find((c) => c.id === id);
+      if (counter && !window.confirm(t("deleteCounterConfirm", { title: counterTitle(counter) }))) return;
+      state.counters = state.counters.filter((c) => c.id !== id);
       break;
     }
     case "goal-filter":
@@ -1197,6 +1409,30 @@ function init() {
   yearLine.addEventListener("input", () => {
     state.settings.yearLine = yearLine.value;
     save();
+  });
+
+  document.getElementById("addCounterToggle").addEventListener("click", () => openCounterForm(null));
+  document.getElementById("counterFormCancel").addEventListener("click", () => {
+    document.getElementById("counterForm").hidden = true;
+    ui.editingCounterId = null;
+  });
+  document.getElementById("counterForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const title = form.elements.title.value.trim();
+    const startDate = form.elements.startDate.value;
+    if (!title || !startDate) return;
+    if (ui.editingCounterId) {
+      const counter = state.counters.find((c) => c.id === ui.editingCounterId);
+      if (counter) { counter.title = title; counter.startDate = startDate; delete counter.seedKey; }
+    } else {
+      state.counters.push({ id: uid(), title, startDate });
+    }
+    ui.editingCounterId = null;
+    form.hidden = true;
+    form.reset();
+    save();
+    renderCounters();
   });
 
   document.getElementById("addGoalToggle").addEventListener("click", () => openGoalForm(null));

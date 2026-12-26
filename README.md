@@ -17,6 +17,7 @@ A dark, mobile-first planning dashboard for 2027: goals with progress rings, dai
 ## Features
 
 - **2027** — a sunset hero card with a live countdown to 2027 and an editable "One line for the year", plus goal cards with progress rings, +10% quick updates, editing, deletion, and category filters.
+- **Counters** — day counters for anything (recovery, a streak, a big day): a name + start date, showing days elapsed, months + days, progress to the next monthly milestone, and a celebration banner on each month anniversary. Two default counters are included for everyone — Mohamed's ACL injury (21 July 2026) and ACL surgery (6 August 2026) recovery counters — and you can add, edit, or delete counters as you like; they save with your dashboard and sync with your account.
 - **Year map** — your goals laid out across the twelve months of 2027 by target date.
 - **Look back at 2026** — Keep / Stop / Start cards with honest stats computed from your own data (strongest habit this week, total saved, goals completed).
 - **Habits** — a week strip with per-day completion rings, large colorful habit tiles you tap to check off, an edit mode, and a mood journal ("How was your day?").
